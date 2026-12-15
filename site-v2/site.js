@@ -41,6 +41,50 @@
     }
   }
 
+  // Appointment request form: validate on blur and submit, then show a confirmation.
+  // There is no backend yet; wire the fetch() below to the practice's form handler.
+  var form = document.querySelector('form.form');
+  if (form) {
+    function setError(field, message) {
+      var wrap = field.closest('.field');
+      var help = wrap.querySelector('.help');
+      wrap.classList.toggle('is-error', !!message);
+      if (help) help.textContent = message || help.getAttribute('data-default') || '';
+      field.setAttribute('aria-invalid', message ? 'true' : 'false');
+    }
+    function validate(field) {
+      var v = field.value.trim();
+      if (field.required && !v) return 'This field is required.';
+      if (field.type === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Enter a full email address, like maria@example.com.';
+      if (field.name === 'phone' && v && v.replace(/\D/g, '').length < 10) return 'Enter a 10-digit phone number.';
+      return '';
+    }
+    form.querySelectorAll('.control').forEach(function (f) {
+      var help = f.closest('.field').querySelector('.help');
+      if (help) help.setAttribute('data-default', help.textContent);
+      if (help && f.id) { help.id = f.id + '-help'; f.setAttribute('aria-describedby', help.id); }
+      f.addEventListener('blur', function () { setError(f, validate(f)); });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var firstBad = null;
+      form.querySelectorAll('.control').forEach(function (f) {
+        var msg = validate(f);
+        setError(f, msg);
+        if (msg && !firstBad) firstBad = f;
+      });
+      if (firstBad) { firstBad.focus(); return; }
+      var data = Object.fromEntries(new FormData(form).entries());
+      var office = data.office === 'folsom' ? 'Folsom' : 'Sacramento';
+      var done = document.createElement('div');
+      done.className = 'form-success';
+      done.setAttribute('role', 'status');
+      done.setAttribute('tabindex', '-1');
+      done.innerHTML = '<strong>Request received.</strong> Our ' + office + ' office will call you at ' + data.phone + ' within one business day to confirm a time.';
+      form.replaceWith(done);
+      done.focus();
+    });
+  }
 })();
 
 /* ---------- V2: top bar slides away on scroll ---------- */
@@ -57,16 +101,31 @@
   if (bar) bar.addEventListener('focusout', function () { setTimeout(onScroll, 0); });
 })();
 
-/* ---------- V2: cataract vision comparison ---------- */
+/* ---------- V2: vision comparison ---------- */
 (function () {
   document.querySelectorAll('.compare-range').forEach(function (range) {
     var stage = range.closest('.compare-stage');
     function set() {
       stage.style.setProperty('--pos', range.value + '%');
-      range.setAttribute('aria-valuetext', range.value + ' percent of the picture shown as seen through a cataract');
+      range.setAttribute('aria-valuetext', range.value + ' ' + (range.getAttribute('data-valuetext') || 'percent'));
     }
     range.addEventListener('input', set);
     set();
+  });
+})();
+
+/* ---------- V2: technology panel, choose what the eye shows ---------- */
+(function () {
+  document.querySelectorAll('[data-tech-eye]').forEach(function (eye) {
+    var svg = eye.querySelector('svg');
+    var buttons = document.querySelectorAll('[data-tech-for="' + eye.id + '"]');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        eye.setAttribute('data-mode', btn.getAttribute('data-tech'));
+        if (svg) svg.setAttribute('aria-label', btn.getAttribute('data-label'));
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      });
+    });
   });
 })();
 
@@ -92,7 +151,7 @@
           '<p class="blurb"></p>' +
           '<details class="vmodal-transcript"><summary>Read the transcript</summary><div></div></details>' +
           '<p class="caption">For general education. It is not medical advice and does not replace an exam.</p>' +
-          '<a class="btn btn-primary" href="locations.html#appointment">Schedule by phone</a>' +
+          '<a class="btn btn-primary" href="locations.html#appointment">Schedule Appointment</a>' +
         '</div>' +
       '</div>';
     document.body.appendChild(dlg);

@@ -13,16 +13,31 @@
   if (bar) bar.addEventListener('focusout', function () { setTimeout(onScroll, 0); });
 })();
 
-/* ---------- V2: cataract vision comparison ---------- */
+/* ---------- V2: vision comparison ---------- */
 (function () {
   document.querySelectorAll('.compare-range').forEach(function (range) {
     var stage = range.closest('.compare-stage');
     function set() {
       stage.style.setProperty('--pos', range.value + '%');
-      range.setAttribute('aria-valuetext', range.value + ' percent of the picture shown as seen through a cataract');
+      range.setAttribute('aria-valuetext', range.value + ' ' + (range.getAttribute('data-valuetext') || 'percent'));
     }
     range.addEventListener('input', set);
     set();
+  });
+})();
+
+/* ---------- V2: technology panel, choose what the eye shows ---------- */
+(function () {
+  document.querySelectorAll('[data-tech-eye]').forEach(function (eye) {
+    var svg = eye.querySelector('svg');
+    var buttons = document.querySelectorAll('[data-tech-for="' + eye.id + '"]');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        eye.setAttribute('data-mode', btn.getAttribute('data-tech'));
+        if (svg) svg.setAttribute('aria-label', btn.getAttribute('data-label'));
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      });
+    });
   });
 })();
 
@@ -48,7 +63,7 @@
           '<p class="blurb"></p>' +
           '<details class="vmodal-transcript"><summary>Read the transcript</summary><div></div></details>' +
           '<p class="caption">For general education. It is not medical advice and does not replace an exam.</p>' +
-          '<a class="btn btn-primary" href="locations.html#appointment">Schedule by phone</a>' +
+          '<a class="btn btn-primary" href="locations.html#appointment">Schedule Appointment</a>' +
         '</div>' +
       '</div>';
     document.body.appendChild(dlg);
