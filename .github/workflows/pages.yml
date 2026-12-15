@@ -1,12 +1,14 @@
 name: Publish site to gh-pages
 
-# GitHub Pages serves the gh-pages branch. This workflow copies the site/
-# folder there on every push to main, so editing site/ is all it takes.
+# GitHub Pages serves the gh-pages branch. This workflow publishes two sites from main:
+#   site/     the approved site, at the root
+#   site-v2/  the V2 preview, at /v2/
+# Editing either folder and pushing to main is all it takes.
 
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "site-v2/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -21,9 +23,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble the published folder
+        run: |
+          mkdir _public
+          cp -R site/. _public/
+          mkdir _public/v2
+          cp -R site-v2/. _public/v2/
+          # The approved site must come through untouched.
+          diff -r site _public -x v2
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./site
+          publish_dir: ./_public
           publish_branch: gh-pages
           force_orphan: true
