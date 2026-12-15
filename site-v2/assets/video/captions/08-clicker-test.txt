@@ -2,8 +2,8 @@ The clicker test is built so that you miss some dots. You sit with your chin at 
 
 And within a minute, you're sure you're failing. Some lights are so faint you're not certain they were there. Here's the secret. The machine shows some lights that are too dim for you to see. On purpose.
 
-It's hunting for the faintest light you can detect at each spot. So it tries each spot at different levels of brightness. Missing some isn't failing. It's how the measurement works. So what is it building?
+It's hunting for the faintest light you can detect at each spot. So it tries each spot at different levels of brightness. Missing some isn't failing. It's how the measurement works. So what is it building? A map of your side vision. Point by point.
 
-A map of your side vision. Point by point. Here's what almost nobody is told. You can lose side vision without noticing. Glaucoma works that way. It affects side vision, slowly, and usually with no symptoms at first.
+Here's what almost nobody is told. You can lose side vision without noticing. Glaucoma works that way. It affects side vision, slowly, and usually with no symptoms at first. This map shows where you see well, and where you don't.
 
-This map shows where you see well, and where you don't. So relax. Blink normally. Keep your eye on the center. And when you think you saw a light, click.
+So relax. Blink normally. Keep your eye on the center. And when you think you saw a light, click.

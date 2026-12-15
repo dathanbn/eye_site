@@ -4,7 +4,7 @@ import json, os, re, sys
 
 ROOT, SCRATCH = sys.argv[1], sys.argv[2]
 V1, V2 = os.path.join(ROOT, 'site'), os.path.join(ROOT, 'site-v2')
-VER = '20'
+VER = '21'
 
 def read(p):
     with open(p, encoding='utf-8') as f: return f.read()
@@ -30,7 +30,7 @@ BYID = {v['id']: v for v in videos}
 def clock(sec): return f'{sec // 60}:{sec % 60:02d}'
 def spoken(sec):
     m, s = divmod(sec, 60)
-    parts = ([f'{m} minute' + ('s' if m != 1 else '')] if m else []) + ([f'{s} seconds'] if s else [])
+    parts = ([f'{m} minute' + ('s' if m != 1 else '')] if m else []) + ([f'{s} second' + ('s' if s != 1 else '')] if s else [])
     return ' '.join(parts)
 def esc(t): return t.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
 def vcard(v):
@@ -54,11 +54,15 @@ def common(s, topo=False):
     if n != 1: raise SystemExit(f'nav button: {n}')
     s = rep(s, '>Schedule Appointment</a>', '>Schedule by phone</a>', count=0)
     s = rep(s, '<li><a href="locations.html#appointment">Request an appointment</a></li>', '<li><a href="locations.html#appointment">Schedule by phone</a></li>')
+    s = rep(s, '<button class="nav-toggle"', '<button type="button" class="nav-toggle"')
     return s
 
 # ---------- styles and script ----------
 write(os.path.join(V2, 'styles.css'), read(os.path.join(V1, 'styles.css')).rstrip('\n') + '\n' + read(os.path.join(SCRATCH, 'v2-add.css')))
-write(os.path.join(V2, 'site.js'), read(os.path.join(V1, 'site.js')).rstrip('\n') + '\n' + read(os.path.join(SCRATCH, 'v2-add.js')))
+js = read(os.path.join(V1, 'site.js'))
+js, n = re.subn(r"\n  // Appointment request form:.*?\n  \}\n(?=\}\)\(\);)", '\n', js, flags=re.S)
+if n != 1 or 'Request received' in js: raise SystemExit('form handler not removed')
+write(os.path.join(V2, 'site.js'), js.rstrip('\n') + '\n' + read(os.path.join(SCRATCH, 'v2-add.js')))
 
 # =====================================================================
 # index.html
@@ -95,7 +99,7 @@ TECH = f'''  <!-- Technology: measurement -->
     <div class="container">
       <div class="tech-top">
         <div class="tech-map">
-          <canvas id="topo-main" data-topo="astig" width="500" height="500"></canvas>
+          <canvas id="topo-main" data-topo="astig" width="500" height="500">A colored map of a cornea with astigmatism: a warm, steeper band runs top to bottom through a cooler, flatter surround.</canvas>
           <div class="topo-scale" aria-hidden="true"><span>Flatter</span><i></i><span>Steeper</span></div>
           <div class="seg" role="group" aria-label="Choose an example cornea">
             <button type="button" data-topo-for="topo-main" data-topo-mode="round" aria-pressed="false">Round cornea</button>
@@ -121,8 +125,8 @@ TECH = f'''  <!-- Technology: measurement -->
         <div class="tech-copy">
           <span class="eyebrow">ZEISS OCT</span>
           <h3 class="h2">Retinal nerve fiber imaging.</h3>
-          <p class="lead">Optical coherence tomography scans the back of your eye with light. Nothing touches the eye, and the scan takes a minute or two.</p>
-          <p>It measures the thickness of the nerve fiber layer around your optic nerve and compares it with the expected range. That can help our doctors find signs of glaucoma damage early, often before you notice a change in vision, and follow macular degeneration over time.</p>
+          <p class="lead">Optical coherence tomography scans the back of your eye with light. Nothing touches the eye, and the scan takes a few minutes.</p>
+          <p>It measures the thickness of the nerve fiber layer around your optic nerve and compares it with the expected range. That can help our doctors find signs of glaucoma damage early, often before you notice a change in vision. The same instrument scans the macula, the center of the retina, which helps us follow macular degeneration and diabetic changes over time.</p>
           <a class="link" href="specialties.html#glaucoma" style="justify-self: start">About glaucoma care {ARROW}</a>
         </div>
         <figure class="tech-chart">
@@ -150,7 +154,7 @@ def photo(src, alt, style=''):
     st = f' style="{style}"' if style else ''
     return f'<div class="photo zoom"><img src="assets/img/{src}" alt="{alt}" loading="lazy"{st}></div>'
 cards = ''.join([
-    card('specialties.html#laser', '<div class="photo drawn"><canvas data-topo="astig" data-topo-static width="300" height="300"></canvas></div>', 'LASIK and PRK',
+    card('specialties.html#laser', '<div class="photo drawn"><canvas data-topo="astig" data-topo-static width="300" height="300">A colored map of a cornea.</canvas></div>', 'LASIK and PRK',
          'Laser vision correction for people who want to depend less on glasses and contacts. It starts with a candidacy exam and a map of your cornea.'),
     card('specialties.html#cataract', photo('cataract-anatomy.jpg', "Cross-section animation of the eye from the practice's cataract video"), 'Premium cataract surgery',
          'Laser-assisted LenSx surgery with premium lens options: the Light Adjustable Lens, fine-tuned after your procedure, and the Clareon PanOptix Pro trifocal.'),
@@ -183,7 +187,13 @@ TEASER = f'''  <!-- Videos -->
 
 '''
 order = [sec['Hero'], sec['Trust panel'], sec['About'], TECH, panels, sec['Doctors'], spec, TEASER, sec['Office gallery'], sec['Insurance'], sec['Locations'], sec['CTA']]
-write(os.path.join(V2, 'index.html'), head + ''.join(order) + tail)
+out = head + ''.join(order) + tail
+# Wording fixes from the independent review of the build
+out = rep(out, 'The LenSx femtosecond laser performs the most delicate steps of cataract surgery with computer-guided accuracy, and your surgeon finishes the procedure by hand.', 'The LenSx laser can make the incisions and soften the cataract under computer guidance, and your surgeon completes the procedure by hand.')
+out = rep(out, 'Complete eye care, from your first exam through surgery.', 'From laser vision correction to your yearly exam.')
+out = rep(out, 'Calm rooms, modern lanes, convenient free parking.', 'Calm rooms, modern equipment, convenient free parking.')
+out = rep(out, 'alt="Hallway to the exam lanes"', 'alt="Hallway to the exam rooms"')
+write(os.path.join(V2, 'index.html'), out)
 
 # =====================================================================
 # doctors.html
@@ -195,6 +205,7 @@ s = rep(s, 'Home-grown in Sacramento, Dr. Chun has provided', 'Home-grown in Sac
 s = rep(s, 'Dr. Chun received his Doctor of Optometry degree from the Southern California College of Optometry in 2007.', 'Dr. Chun served in the U.S. Air Force before earning his Doctor of Optometry degree from the Southern California College of Optometry in 2007.')
 s = rep(s, 'request an appointment with Dr. Chun', 'call either office to schedule with Dr. Chun')
 s = rep(s, 'Request an appointment with any of our doctors at either office. We confirm by phone within one business day.', 'Call either office to schedule with any of our doctors.')
+s = rep(s, 'Capital City Surgery Center', 'Capitol City Surgery Center', count=2)
 write(os.path.join(V2, 'doctors.html'), s)
 
 # =====================================================================
@@ -231,13 +242,15 @@ VIDEOS = f'''    </div>
 '''
 i = s.index('      <article class="topic" id="videos">')
 s = s[:i].rstrip() + '\n' + VIDEOS + s[i:]
+s = rep(s, 'A laser can reshape it so light focuses correctly without glasses.', 'A laser can reshape it so light focuses more accurately, reducing your dependence on glasses and contact lenses.')
+s = rep(s, 'but it is the better choice for thinner corneas and some active lifestyles.', 'but it is often the better choice for thinner corneas and some active lifestyles.')
 write(os.path.join(V2, 'eye-education.html'), s)
 
 # =====================================================================
 # locations.html
 # =====================================================================
 s = common(read(os.path.join(V1, 'locations.html')))
-s = rep(s, '<img src="assets/img/office-5.jpg" alt="The Light Adjustable Lens treatment device" loading="lazy" style="object-position: 50% 35%">', '<img src="assets/img/office-hall.jpg" alt="Hallway to the exam lanes" loading="lazy">')
+s = rep(s, '<img src="assets/img/office-5.jpg" alt="The Light Adjustable Lens treatment device" loading="lazy" style="object-position: 50% 35%">', '<img src="assets/img/office-hall.jpg" alt="Hallway to the exam rooms" loading="lazy">')
 APPT = f'''  <section class="section surface" id="appointment">
     <div class="container">
       <div class="section-head">
@@ -250,13 +263,13 @@ APPT = f'''  <section class="section surface" id="appointment">
           <span class="eyebrow">Sacramento</span>
           <a class="phone" href="tel:+19164528105">916-452-8105</a>
           <p>4925 J Street, Sacramento<br>Monday to Friday, 8:00am to 5:00pm</p>
-          <a class="btn btn-primary" href="tel:+19164528105">Call Sacramento</a>
+          <a class="btn btn-navy" href="tel:+19164528105">Call Sacramento</a>
         </div>
         <div class="call-card">
           <span class="eyebrow">Folsom</span>
           <a class="phone" href="tel:+19169839823">916-983-9823</a>
           <p>2160 E Bidwell Street, Folsom<br>Monday to Thursday, 8:00am to 4:30pm · Friday, 6:30am to 2:00pm</p>
-          <a class="btn btn-primary" href="tel:+19169839823">Call Folsom</a>
+          <a class="btn btn-navy" href="tel:+19169839823">Call Folsom</a>
         </div>
       </div>
       <div class="grid cols-2" style="margin-top: clamp(40px, 5vw, 64px); gap: clamp(32px, 5vw, 80px)">
@@ -281,6 +294,7 @@ a = s.index('  <section class="section surface" id="appointment">')
 b = s.index('</main>')
 s = s[:a] + APPT + s[b:]
 s = rep(s, '<span class="eyebrow">Locations &amp; appointments</span>', '<span class="eyebrow">Locations &amp; scheduling</span>')
+s = rep(s, 'Request an appointment online or call.', 'Call either office to schedule.')
 write(os.path.join(V2, 'locations.html'), s)
 
 # =====================================================================

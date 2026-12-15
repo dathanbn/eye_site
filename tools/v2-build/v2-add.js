@@ -32,7 +32,7 @@
 (function () {
   var cards = document.querySelectorAll('a.vcard[data-video]');
   if (!cards.length || !window.HTMLDialogElement) return;
-  var dlg = null, video, titleEl, groupEl, blurbEl, transcript, transcriptBody, loadedFor = '';
+  var dlg = null, openedFrom = null, video, titleEl, groupEl, blurbEl, transcript, transcriptBody, loadedFor = '';
 
   function build() {
     dlg = document.createElement('dialog');
@@ -66,6 +66,8 @@
       while (video.firstChild) video.removeChild(video.firstChild);
       video.load();
       document.documentElement.classList.remove('is-modal-open');
+      // Safari does not focus a link on click, so hand focus back to the poster ourselves.
+      if (openedFrom && openedFrom.focus) openedFrom.focus();
     });
     transcript.addEventListener('toggle', function () {
       var url = transcript.getAttribute('data-src');
@@ -84,6 +86,7 @@
 
   function open(card) {
     if (!dlg) build();
+    openedFrom = card;
     groupEl.textContent = card.getAttribute('data-group') || 'Eye education';
     titleEl.textContent = card.getAttribute('data-title') || '';
     blurbEl.textContent = card.getAttribute('data-blurb') || '';
