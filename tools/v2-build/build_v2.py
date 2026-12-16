@@ -5,7 +5,7 @@ import json, os, re, sys
 
 ROOT, SCRATCH = sys.argv[1], sys.argv[2]
 V1, V2 = os.path.join(ROOT, 'site'), os.path.join(ROOT, 'site-v2')
-VER = '40'
+VER = '50'
 
 def read(p):
     with open(p, encoding='utf-8') as f: return f.read()
@@ -22,6 +22,10 @@ def no_eyebrow(s, label, count=1):
     return s
 
 ARROW = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+def index(items, label, extra=''):
+    """A directory of links: a quiet grid of names with hairlines, in place of pill buttons."""
+    rows = ''.join(f'<a href="{h}">' + (f'<span class="n">{n}</span>' if n else '') + f'<span class="t">{t}</span>{ARROW}</a>' for n, h, t in items)
+    return f'<nav class="index{extra}" aria-label="{label}">{rows}</nav>'
 PLAY = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>'
 
 # ---------- videos ----------
@@ -83,14 +87,14 @@ if n != 4: raise SystemExit('proof point sources')
 s = rep(s, '<h2 class="h2">The premier center for every eye care need in the Sacramento region.</h2>', '<h2 class="h2">Complete eye care for the Sacramento region.</h2>')
 s, n = re.subn(r'\n        <p>Working alongside the surgeons, optometrists Drs\. Andrew Chun and Huda Minhas[^\n]*</p>\n        <div class="photo"><img src="assets/img/tower-bridge\.jpg"[^\n]*</div>', '', s)
 if n != 1: raise SystemExit('about trim failed')
-s = rep(s, '<h2 class="h2">We accept all major plans.</h2>', '<h2 class="h2">We accept Medicare and most major plans.</h2>')
 s = rep(s, '\n        <p class="lead">Call either office or send a request online. We confirm every appointment by phone within one business day.</p>', '')
 # one layer fewer above each heading
 for label in ('The surgeons', 'Specialties', 'Our offices', 'Insurance'):
     s = no_eyebrow(s, label)
 s = rep(s, '<h2 class="h2" style="margin-top: 12px">', '<h2 class="h2">', count=3)
 s = rep(s, 'Calm rooms, modern lanes, convenient free parking.', 'Calm rooms, convenient free parking.')
-s = rep(s, 'Bring your card to your first visit. If your plan is not shown here, call either office and we will check it before you come in.', 'Plan not shown? Call either office and we will check it.')
+s, n = re.subn(r'\n        <p class="small"[^\n]*Bring your card to your first visit\.[^\n]*</p>', '', s)
+if n != 1: raise SystemExit('insurance note')
 
 # split into sections on the comment markers
 marks = ['Hero', 'Trust panel', 'About', 'Specialties', 'Technology panels', 'Doctors', 'Office gallery', 'Insurance', 'Locations', 'CTA']
@@ -102,40 +106,44 @@ sec = {m: s[pos[i]:(pos[i + 1] if i + 1 < len(pos) else end)] for i, m in enumer
 # technology: the two panels, kept short. The first one's picture is an eye that shows each technology.
 EYE = read(os.path.join(SCRATCH, 'tech-eye.partial.html')).strip()
 TECH_ITEMS = [
-    ('lens', 'Premium lens implants', 'Clareon PanOptix Pro and the Light Adjustable Lens.', 'A lens implant: a clear round lens with fine rings and two curved support arms'),
-    ('laser', 'LenSx femtosecond laser', 'Image-guided, laser-assisted cataract surgery.', "An eye seen from the front with the laser's guide pattern over the lens"),
-    ('scan', 'ZEISS OCT 3D imaging', 'Retinal nerve fibers mapped layer by layer.', 'A cross-section of an eye with a scan line reaching the retina, and the layers of the retina shown below it'),
+    ('lens', 'Premium lens implants', 'Clareon PanOptix Pro and the Light Adjustable Lens.',
+     'Clareon PanOptix Pro is a trifocal lens for distance, computer and reading vision. The Light Adjustable Lens can be fine-tuned with light treatments after surgery. Toric lenses correct astigmatism.',
+     'A lens implant: a clear round lens with fine rings and two curved support arms'),
+    ('laser', 'LenSx femtosecond laser', 'Image-guided, laser-assisted cataract surgery.',
+     'LenSx maps your eye with built-in imaging, then performs key steps of cataract surgery by laser: the incisions, the opening in the lens capsule and softening the cataract. Your surgeon plans and controls each step.',
+     "An eye seen from the front with the laser's guide pattern over the lens"),
+    ('scan', 'ZEISS OCT 3D imaging', 'Retinal nerve fibers mapped layer by layer.',
+     'A quick, painless scan that takes cross-section pictures of the retina and optic nerve. It helps us find glaucoma and macular changes early, and follow them over time.',
+     'A cross-section of an eye with a scan line reaching the retina, and the layers of the retina shown below it'),
 ]
-buttons = '\n'.join(f'        <button type="button" data-tech-for="tech-eye" data-tech="{k}" data-label="{esc(lab)}" aria-pressed="{"true" if i == 0 else "false"}"><b>{t}</b><span>{d}</span></button>'
-                    for i, (k, t, d, lab) in enumerate(TECH_ITEMS))
+PLUS = '<svg class="plus" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+buttons = '\n'.join(
+    f'        <div class="tech-item">\n'
+    f'          <button type="button" data-tech="{k}" data-label="{esc(lab)}" aria-expanded="false" aria-controls="tech-more-{k}"><b>{t}</b><span>{d}</span>{PLUS}</button>\n'
+    f'          <div class="tech-more" id="tech-more-{k}"><b aria-hidden="true">{t}</b><p>{more}</p></div>\n'
+    f'        </div>' for k, t, d, more, lab in TECH_ITEMS)
 panels = sec['Technology panels']
 a = panels.index('  <section class="feature">')
 b = panels.index('  <section class="feature flip">')
-PANEL1 = f'''  <section class="feature" id="technology">
-    <div class="photo tech-eye" id="tech-eye" data-tech-eye data-mode="lens">
+PANEL1 = f'''  <section class="feature" id="technology" data-tech>
+    <div class="photo tech-eye" data-tech-eye data-mode="lens">
       {EYE}
     </div>
     <div class="panel ice">
       <h2 class="h2">Laser precision, surgeon's judgment.</h2>
-      <div class="tech-list" role="group" aria-label="Choose a technology to see its picture">
+      <div class="tech-list">
 {buttons}
       </div>
-      <a class="link" href="specialties.html#cataract">Premium cataract surgery {ARROW}</a>
+      <a class="link" href="specialties.html#cataract">Explore cataract surgery {ARROW}</a>
     </div>
   </section>
 '''
 panels = panels[:a] + PANEL1 + panels[b:]
-panels, n = re.subn(r'\n      <p>Once your eye has healed, a series of painless light treatments[^\n]*</p>', '', panels)
-if n != 1: raise SystemExit('LAL text')
 
 # doctors: the same line under every name goes
 doctors = sec['Doctors']
 doctors = rep(doctors, '<span class="role">Board-certified ophthalmologist</span>', '', count=5)
 doctors = rep(doctors, 'Four decades of surgical experience. Recognized by their peers.', 'Board-certified surgeons, recognized by their peers.')
-doctors, n = re.subn(r'<span class="spec">Comprehensive and diabetic eye exams[^<]*</span>\s*', '', doctors)
-if n != 1: raise SystemExit('optometry line')
-doctors, n = re.subn(r'<span class="accolade">.*?</span></a>', '</a>', doctors)
-if n != 5: raise SystemExit('accolades')
 
 # specialties: three cards, then the rest as links
 def card(href, photo, title, text):
@@ -146,14 +154,15 @@ def photo(src, alt, cls='zoom'):
 cards = ''.join([
     card('specialties.html#laser', photo('v2/eye-lasik.svg', 'An eye with a colored map of the cornea laid over it', 'zoom art'), 'LASIK and PRK',
          'Laser vision correction.'),
-    card('specialties.html#cataract', photo('v2/lens-implant.svg', 'Illustration of a lens implant', 'zoom art'), 'Premium cataract surgery',
+    card('specialties.html#cataract', photo('v2/premium-lens.svg', 'A cross-section of an eye with a lens implant, and the implant enlarged to show its fine rings', 'zoom art'), 'Premium cataract surgery',
          'Premium lens implant specialists.'),
-    card('specialties.html#glaucoma', photo('exam-closeup.jpg', 'A slit lamp examination'), 'Glaucoma',
-         'Care that protects your optic nerve.'),
+    card('specialties.html#directory', photo('exam-closeup.jpg', 'A slit lamp examination'), 'Comprehensive eye care',
+         'Glaucoma, macular degeneration, dry eye, diabetic eye care and eye exams.'),
 ])
-MORE = [('specialties.html#diabetic', 'Diabetic eye care'), ('specialties.html#macular', 'Macular degeneration'), ('specialties.html#dry-eye', 'Dry eye therapy'),
-        ('specialties.html#vision', 'Eye exams'), ('specialties.html#more', 'And more')]
-more = ('      <ul class="pills">' + ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in MORE) + '</ul>\n')
+MORE = [('', 'specialties.html#glaucoma', 'Glaucoma'), ('', 'specialties.html#diabetic', 'Diabetic eye care'), ('', 'specialties.html#macular', 'Macular degeneration'),
+        ('', 'specialties.html#dry-eye', 'Dry eye therapy'), ('', 'specialties.html#vision', 'Eye exams'), ('', 'specialties.html#cataract', 'Light Adjustable Lens'),
+        ('', 'specialties.html#more', 'Floaters and flashes'), ('', 'specialties.html', 'All specialties')]
+more = '      ' + index(MORE, 'More specialties', ' after-cards') + '\n'
 spec = sec['Specialties']
 a, b = spec.index('      <div class="cards">\n') + len('      <div class="cards">\n'), spec.index('      </div>\n    </div>\n  </section>')
 spec = spec[:a] + cards + '      </div>\n' + more + spec[b + len('      </div>\n'):]
@@ -171,14 +180,21 @@ s = rep(s, '<dt>Hometown</dt><dd>Born and raised in Sacramento</dd>', '<dt>Servi
 s = rep(s, 'Home-grown in Sacramento, Dr. Chun has provided', 'Home-grown in Sacramento and a U.S. Air Force veteran, Dr. Chun has provided')
 s = rep(s, 'Dr. Chun received his Doctor of Optometry degree from the Southern California College of Optometry in 2007.', 'Dr. Chun served in the U.S. Air Force before earning his Doctor of Optometry degree from the Southern California College of Optometry in 2007.')
 s = rep(s, 'Capital City Surgery Center', 'Capitol City Surgery Center', count=2)
-# a small portrait for each doctor at the top, linking to their profile
-DOCS = [('jones', 'Dr. Jones'), ('serdahl', 'Dr. Serdahl'), ('kira', 'Dr. Kira'), ('palmer', 'Dr. Palmer'), ('rashidi', 'Dr. Rashidi'), ('chun', 'Dr. Chun'), ('minhas', 'Dr. Minhas')]
-for k, _ in DOCS: assert f'id="{k}"' in s and os.path.exists(os.path.join(V1, 'assets', 'img', f'dr-{k}.jpg'))
-jump = ('<nav class="doc-jump" aria-label="Jump to a doctor">' + ''.join(
-    f'<a href="#{k}"><span class="ph"><img src="assets/img/dr-{k}.jpg" alt="" width="64" height="64"></span><span>{n}</span></a>' for k, n in DOCS) + '</nav>')
-s = rep(s, '<p class="lead">Five esteemed board-certified ophthalmologists, and two optometrists, in practice here since 1987.</p>', jump)
-s = rep(s, '<span class="eyebrow">Ophthalmologists</span><h2 class="h2" style="margin-top: 12px">Medical and surgical eye care</h2>', '<h2 class="h2">Ophthalmologists</h2>')
-s = rep(s, '<span class="eyebrow">Optometrists</span><h2 class="h2" style="margin-top: 12px">Eye exams and medical eye care, alongside the surgeons</h2>', '<h2 class="h2">Optometrists</h2>')
+# beside each heading, a small portrait for every doctor in that group, linking to their profile
+s = rep(s, '\n      <p class="lead">Five esteemed board-certified ophthalmologists, and two optometrists, in practice here since 1987.</p>', '')
+def doc_head(title, label, docs):
+    for k, _ in docs: assert f'id="{k}"' in s and os.path.exists(os.path.join(V1, 'assets', 'img', f'dr-{k}.jpg'))
+    jump = ''.join(f'<a href="#{k}"><span class="ph"><img src="assets/img/dr-{k}.jpg" alt="" width="56" height="56"></span><span><span class="dr">Dr. </span>{n}</span></a>' for k, n in docs)
+    return f'<div class="doc-head">\n        <h2 class="h2">{title}</h2>\n        <nav class="doc-jump" aria-label="{label}">{jump}</nav>\n      </div>'
+s = rep(s, '<div class="section-head split">\n        <div><span class="eyebrow">Ophthalmologists</span><h2 class="h2" style="margin-top: 12px">Medical and surgical eye care</h2></div>\n      </div>',
+        doc_head('Ophthalmologists', 'Jump to an ophthalmologist', [('jones', 'Jones'), ('serdahl', 'Serdahl'), ('kira', 'Kira'), ('palmer', 'Palmer'), ('rashidi', 'Rashidi')]))
+s = rep(s, '<div class="section-head split">\n        <div><span class="eyebrow">Optometrists</span><h2 class="h2" style="margin-top: 12px">Eye exams and medical eye care, alongside the surgeons</h2></div>\n      </div>',
+        doc_head('Optometrists', 'Jump to an optometrist', [('chun', 'Chun'), ('minhas', 'Minhas')]))
+# Dr. Jones does not speak Spanish (owner, 2026-12-15)
+a, b = s.index('<article class="profile" id="jones">'), s.index('<article class="profile" id="serdahl">')
+jones = rep(s[a:b], '\n            <dt>Languages</dt><dd>English, Spanish</dd>', '')
+assert 'Spanish' not in jones
+s = s[:a] + jones + s[b:]
 s = rep(s, '\n        <p class="lead">Request an appointment with any of our doctors at either office. We confirm by phone within one business day.</p>', '')
 write(os.path.join(V2, 'doctors.html'), s)
 
@@ -186,7 +202,13 @@ write(os.path.join(V2, 'doctors.html'), s)
 # eye-education.html
 # =====================================================================
 s = common(read(os.path.join(V1, 'eye-education.html')))
-s = rep(s, 'Bring your questions to your visit.</p>\n    </div>\n  </section>', 'Bring your questions to your visit.</p>\n      <ul class="jump"><li><a href="#educational-videos">Educational videos</a></li><li><a href="#videos">Procedure videos</a></li></ul>\n    </div>\n  </section>')
+# the names on the left were each printed twice, as a small label and as the heading
+s, n = re.subn(r'(<div class="meta">)<span class="eyebrow">[^<]*</span>', r'\1', s)
+if n != 6: raise SystemExit('education labels')
+EDU = [('', '#cataracts', 'Cataracts'), ('', '#glaucoma', 'Glaucoma'), ('', '#laser-refractive', 'Laser refractive surgery'), ('', '#dry-eyes', 'Dry eyes'),
+       ('', '#floaters', 'Floaters'), ('', '#educational-videos', 'Educational videos'), ('', '#videos', 'Procedure videos')]
+s = rep(s, '  <section class="section tight">\n    <div class="container">\n      <article class="topic" id="cataracts">',
+        '  <section class="section tight">\n    <div class="container">\n      ' + index(EDU, 'On this page', ' down') + '\n      <article class="topic" id="cataracts">')
 s = rep(s, 'Treatment lowers pressure with drops, laser or surgery, and the vision you have is protected.', 'Treatment lowers pressure with drops, laser or surgery, to help protect the vision you have.')
 groups = ['Eye conditions', 'Tests explained', 'At your exam']
 gh = ''
@@ -226,20 +248,23 @@ s = rep(s, '''        <span class="eyebrow">Request an appointment</span>
         <h2 class="h2">Tell us when works, and we will call to confirm.</h2>
         <p>Prefer to talk? Call the office you would like to visit. For a same-day concern such as sudden vision loss, new flashes or floaters, or an eye injury, call rather than using this form.</p>''',
         '''        <h2 class="h2">Request an appointment</h2>
-        <p>For a same-day concern such as sudden vision loss, new flashes or floaters, or an eye injury, call rather than using this form.</p>''')
+        <p>For a same-day concern such as sudden vision loss, new flashes or floaters, or an eye injury, call immediately.</p>''')
 def drop_field(s, fid):
     s, n = re.subn(r'        <div class="field(?: wide)?">\n          <label for="' + fid + r'">.*?\n        </div>\n', '', s, flags=re.S)
     if n != 1: raise SystemExit('field ' + fid)
     return s
-for fid in ('email', 'insurance', 'when', 'notes'): s = drop_field(s, fid)
+for fid in ('email', 'insurance', 'when'): s = drop_field(s, fid)
 s = rep(s, '<div class="field">\n          <label for="reason">', '<div class="field wide">\n          <label for="reason">')
+# hours last, so the address and parking rows line up across the two offices
+s, n = re.subn(r'(\n              <dt>Hours</dt><dd>[^\n]*</dd>)(\n              <dt>Parking</dt><dd>[^\n]*</dd>)', r'\2\1', s)
+if n != 2: raise SystemExit('office rows')
 write(os.path.join(V2, 'locations.html'), s)
 
 # =====================================================================
 # specialties.html: the body comes from a separate file
 # =====================================================================
 s = common(read(os.path.join(V1, 'specialties.html')))
-body = read(os.path.join(SCRATCH, 'specialties-main.html')).replace('{{ARROW}}', ARROW)
+body = read(os.path.join(SCRATCH, 'specialties-main.html')).replace('{{ARROW}}', ARROW).replace('{{FOCUS}}', read(os.path.join(SCRATCH, 'focus-eye.partial.html')).strip())
 a, b = s.index('<main id="main">'), s.index('</main>') + len('</main>')
 s = s[:a] + body.strip() + s[b:]
 write(os.path.join(V2, 'specialties.html'), s)

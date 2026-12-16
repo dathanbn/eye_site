@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="styles.css?v=40">
+<link rel="stylesheet" href="styles.css?v=50">
 <link rel="icon" href="assets/mark.png" type="image/png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"MedicalClinic","name":"Eye Site Sacramento Medical Group, Sacramento","telephone":"+1-916-452-8105","address":{"@type":"PostalAddress","streetAddress":"4925 J Street","addressLocality":"Sacramento","addressRegion":"CA","postalCode":"95819","addressCountry":"US"},"openingHours":"Mo-Fr 08:00-17:00"},{"@type":"MedicalClinic","name":"Eye Site Sacramento Medical Group, Folsom","telephone":"+1-916-983-9823","address":{"@type":"PostalAddress","streetAddress":"2160 E Bidwell Street","addressLocality":"Folsom","addressRegion":"CA","postalCode":"95630","addressCountry":"US"},"openingHours":["Mo-Th 08:00-16:30","Fr 06:30-14:00"]}]}</script>
 </head>
@@ -103,8 +103,8 @@
   </section>
 
   <!-- Technology panels -->
-  <section class="feature" id="technology">
-    <div class="photo tech-eye" id="tech-eye" data-tech-eye data-mode="lens">
+  <section class="feature" id="technology" data-tech>
+    <div class="photo tech-eye" data-tech-eye data-mode="lens">
       <svg class="tech-eye-svg" viewBox="0 0 600 600" role="img" aria-label="A lens implant: a clear round lens with fine rings and two curved support arms" focusable="false">
 <defs>
 <radialGradient id="te-iris" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#78aedd"/><stop offset="0.45" stop-color="#2f7fbe"/><stop offset="0.8" stop-color="#0063a0"/><stop offset="1" stop-color="#0a3a66"/></radialGradient>
@@ -171,12 +171,21 @@
     </div>
     <div class="panel ice">
       <h2 class="h2">Laser precision, surgeon's judgment.</h2>
-      <div class="tech-list" role="group" aria-label="Choose a technology to see its picture">
-        <button type="button" data-tech-for="tech-eye" data-tech="lens" data-label="A lens implant: a clear round lens with fine rings and two curved support arms" aria-pressed="true"><b>Premium lens implants</b><span>Clareon PanOptix Pro and the Light Adjustable Lens.</span></button>
-        <button type="button" data-tech-for="tech-eye" data-tech="laser" data-label="An eye seen from the front with the laser's guide pattern over the lens" aria-pressed="false"><b>LenSx femtosecond laser</b><span>Image-guided, laser-assisted cataract surgery.</span></button>
-        <button type="button" data-tech-for="tech-eye" data-tech="scan" data-label="A cross-section of an eye with a scan line reaching the retina, and the layers of the retina shown below it" aria-pressed="false"><b>ZEISS OCT 3D imaging</b><span>Retinal nerve fibers mapped layer by layer.</span></button>
+      <div class="tech-list">
+        <div class="tech-item">
+          <button type="button" data-tech="lens" data-label="A lens implant: a clear round lens with fine rings and two curved support arms" aria-expanded="false" aria-controls="tech-more-lens"><b>Premium lens implants</b><span>Clareon PanOptix Pro and the Light Adjustable Lens.</span><svg class="plus" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          <div class="tech-more" id="tech-more-lens"><b aria-hidden="true">Premium lens implants</b><p>Clareon PanOptix Pro is a trifocal lens for distance, computer and reading vision. The Light Adjustable Lens can be fine-tuned with light treatments after surgery. Toric lenses correct astigmatism.</p></div>
+        </div>
+        <div class="tech-item">
+          <button type="button" data-tech="laser" data-label="An eye seen from the front with the laser's guide pattern over the lens" aria-expanded="false" aria-controls="tech-more-laser"><b>LenSx femtosecond laser</b><span>Image-guided, laser-assisted cataract surgery.</span><svg class="plus" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          <div class="tech-more" id="tech-more-laser"><b aria-hidden="true">LenSx femtosecond laser</b><p>LenSx maps your eye with built-in imaging, then performs key steps of cataract surgery by laser: the incisions, the opening in the lens capsule and softening the cataract. Your surgeon plans and controls each step.</p></div>
+        </div>
+        <div class="tech-item">
+          <button type="button" data-tech="scan" data-label="A cross-section of an eye with a scan line reaching the retina, and the layers of the retina shown below it" aria-expanded="false" aria-controls="tech-more-scan"><b>ZEISS OCT 3D imaging</b><span>Retinal nerve fibers mapped layer by layer.</span><svg class="plus" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          <div class="tech-more" id="tech-more-scan"><b aria-hidden="true">ZEISS OCT 3D imaging</b><p>A quick, painless scan that takes cross-section pictures of the retina and optic nerve. It helps us find glaucoma and macular changes early, and follow them over time.</p></div>
+        </div>
       </div>
-      <a class="link" href="specialties.html#cataract">Premium cataract surgery <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="link" href="specialties.html#cataract">Explore cataract surgery <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </section>
   <section class="feature flip">
@@ -184,6 +193,7 @@
     <div class="panel navy on-navy">
       <span class="eyebrow">Light Adjustable Lens</span>
       <h2 class="h2">The only lens you can fine-tune <em class="accent">after</em> surgery.</h2>
+      <p>Once your eye has healed, a series of painless light treatments adjusts the lens to your real-world vision, so the prescription is set by what you see, not by a prediction made before surgery.</p>
       <a class="link" href="specialties.html#cataract">How it works <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </section>
@@ -199,14 +209,15 @@
         <a class="link" href="doctors.html">All seven doctors <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="doctors-featured">
-        <a class="doctor" href="doctors.html#jones"><div class="photo"><img src="assets/img/dr-jones.jpg" alt="Richard A. Jones, M.D." loading="lazy"></div><span class="name">Richard A. Jones, M.D.</span><span class="spec">Cataract and refractive surgery</span></a>
-        <a class="doctor" href="doctors.html#kira"><div class="photo"><img src="assets/img/dr-kira.jpg" alt="David T. Kira, M.D." loading="lazy"></div><span class="name">David T. Kira, M.D.</span><span class="spec">Laser cataract surgery and glaucoma</span></a>
-        <a class="doctor" href="doctors.html#palmer"><div class="photo"><img src="assets/img/dr-palmer.jpg" alt="Shawn Palmer, M.D." loading="lazy"></div><span class="name">Shawn Palmer, M.D.</span><span class="spec">Cataract surgery and medical eye care</span></a>
-        <a class="doctor" href="doctors.html#serdahl"><div class="photo"><img src="assets/img/dr-serdahl.jpg" alt="Christian L. Serdahl, M.D." loading="lazy"></div><span class="name">Christian L. Serdahl, M.D.</span><span class="spec">Cataract surgery and laser vision correction</span></a>
-        <a class="doctor" href="doctors.html#rashidi"><div class="photo"><img src="assets/img/dr-rashidi.jpg" alt="Sina Rashidi, M.D." loading="lazy"></div><span class="name">Sina Rashidi, M.D.</span><span class="spec">Cornea, glaucoma and refractive surgery</span></a>
+        <a class="doctor" href="doctors.html#jones"><div class="photo"><img src="assets/img/dr-jones.jpg" alt="Richard A. Jones, M.D." loading="lazy"></div><span class="name">Richard A. Jones, M.D.</span><span class="spec">Cataract and refractive surgery</span><span class="accolade"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>Former Chief of Ophthalmology, Mercy General and Sutter General Hospitals</span></a>
+        <a class="doctor" href="doctors.html#kira"><div class="photo"><img src="assets/img/dr-kira.jpg" alt="David T. Kira, M.D." loading="lazy"></div><span class="name">David T. Kira, M.D.</span><span class="spec">Laser cataract surgery and glaucoma</span><span class="accolade"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>Clinical Instructor of Ophthalmology, UC Davis Health</span></a>
+        <a class="doctor" href="doctors.html#palmer"><div class="photo"><img src="assets/img/dr-palmer.jpg" alt="Shawn Palmer, M.D." loading="lazy"></div><span class="name">Shawn Palmer, M.D.</span><span class="spec">Cataract surgery and medical eye care</span><span class="accolade"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>Sactown Magazine Top Doctors 2026 · Former U.S. Navy flight surgeon</span></a>
+        <a class="doctor" href="doctors.html#serdahl"><div class="photo"><img src="assets/img/dr-serdahl.jpg" alt="Christian L. Serdahl, M.D." loading="lazy"></div><span class="name">Christian L. Serdahl, M.D.</span><span class="spec">Cataract surgery and laser vision correction</span><span class="accolade"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>Clinical Professor of Ophthalmology, UC Davis Medical Center</span></a>
+        <a class="doctor" href="doctors.html#rashidi"><div class="photo"><img src="assets/img/dr-rashidi.jpg" alt="Sina Rashidi, M.D." loading="lazy"></div><span class="name">Sina Rashidi, M.D.</span><span class="spec">Cornea, glaucoma and refractive surgery</span><span class="accolade"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>Official ophthalmologist of the Sacramento Kings</span></a>
         <div class="doctor" style="align-content: center; padding: var(--space-6); border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--surface)">
           <span class="eyebrow">Optometry</span>
           <span class="name" style="margin-top: 8px">Andrew Chun, O.D. and Huda Minhas, O.D.</span>
+          <span class="spec">Comprehensive and diabetic eye exams, glasses prescriptions, and medical eye care co-managed with our surgeons.</span>
           <a class="link mt-4" href="doctors.html#optometrists">Meet the optometrists <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </div>
@@ -229,15 +240,15 @@
           <div class="body"><h3 class="h3">LASIK and PRK</h3><p>Laser vision correction.</p><span class="link">Learn more <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
         <a class="card" href="specialties.html#cataract">
-          <div class="photo zoom art"><img src="assets/img/v2/lens-implant.svg" alt="Illustration of a lens implant" loading="lazy"></div>
+          <div class="photo zoom art"><img src="assets/img/v2/premium-lens.svg" alt="A cross-section of an eye with a lens implant, and the implant enlarged to show its fine rings" loading="lazy"></div>
           <div class="body"><h3 class="h3">Premium cataract surgery</h3><p>Premium lens implant specialists.</p><span class="link">Learn more <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
-        <a class="card" href="specialties.html#glaucoma">
+        <a class="card" href="specialties.html#directory">
           <div class="photo zoom"><img src="assets/img/exam-closeup.jpg" alt="A slit lamp examination" loading="lazy"></div>
-          <div class="body"><h3 class="h3">Glaucoma</h3><p>Care that protects your optic nerve.</p><span class="link">Learn more <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div class="body"><h3 class="h3">Comprehensive eye care</h3><p>Glaucoma, macular degeneration, dry eye, diabetic eye care and eye exams.</p><span class="link">Learn more <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
       </div>
-      <ul class="pills"><li><a href="specialties.html#diabetic">Diabetic eye care</a></li><li><a href="specialties.html#macular">Macular degeneration</a></li><li><a href="specialties.html#dry-eye">Dry eye therapy</a></li><li><a href="specialties.html#vision">Eye exams</a></li><li><a href="specialties.html#more">And more</a></li></ul>
+      <nav class="index after-cards" aria-label="More specialties"><a href="specialties.html#glaucoma"><span class="t">Glaucoma</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="specialties.html#diabetic"><span class="t">Diabetic eye care</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="specialties.html#macular"><span class="t">Macular degeneration</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="specialties.html#dry-eye"><span class="t">Dry eye therapy</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="specialties.html#vision"><span class="t">Eye exams</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="specialties.html#cataract"><span class="t">Light Adjustable Lens</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="specialties.html#more"><span class="t">Floaters and flashes</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="specialties.html"><span class="t">All specialties</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
     </div>
   </section>
 
@@ -261,8 +272,7 @@
     <div class="container">
       <div class="section-head center" style="margin-bottom: 40px">
         
-        <h2 class="h2">We accept Medicare and most major plans.</h2>
-        <p class="small" style="color: var(--mute)">Plan not shown? Call either office and we will check it.</p>
+        <h2 class="h2">We accept all major plans.</h2>
       </div>
       <div class="logos" role="group" aria-label="Accepted insurance plans">
         <div class="logo"><img src="assets/img/ins-medicare.jpg" alt="Medicare" loading="lazy"></div>
@@ -324,6 +334,6 @@
   <a href="tel:+19164528105"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><div><b>Call Sacramento</b><span>916-452-8105</span></div></a>
   <a href="tel:+19169839823"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><div><b>Call Folsom</b><span>916-983-9823</span></div></a>
 </nav>
-<script src="site.js?v=40"></script>
+<script src="site.js?v=50"></script>
 </body>
 </html>

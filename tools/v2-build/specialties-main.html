@@ -4,121 +4,193 @@
     <div class="container">
       <span class="eyebrow">Specialties</span>
       <h1 class="h1" style="margin-top: 16px">Advanced surgery to routine care, with <em class="accent">one</em> team.</h1>
-      <ul class="jump">
-        <li><a href="#laser">LASIK and PRK</a></li>
-        <li><a href="#cataract">Cataract surgery</a></li>
-        <li><a href="#glaucoma">Glaucoma</a></li>
-        <li><a href="#diabetic">Diabetic eye care</a></li>
-        <li><a href="#macular">Macular degeneration</a></li>
-        <li><a href="#dry-eye">Dry eye</a></li>
-        <li><a href="#vision">Eye exams</a></li>
-        <li><a href="#more">And more</a></li>
-      </ul>
     </div>
   </section>
 
   <section class="section tight">
     <div class="container">
-      <article class="topic" id="laser">
-        <div class="meta">
+      <nav class="index down" id="directory" aria-label="Specialties on this page">
+        <a href="#laser"><span class="n">01</span><span class="t">LASIK and PRK</span>{{ARROW}}</a>
+        <a href="#cataract"><span class="n">02</span><span class="t">Cataract surgery</span>{{ARROW}}</a>
+        <a href="#glaucoma"><span class="n">03</span><span class="t">Glaucoma</span>{{ARROW}}</a>
+        <a href="#diabetic"><span class="n">04</span><span class="t">Diabetic eye care</span>{{ARROW}}</a>
+        <a href="#macular"><span class="n">05</span><span class="t">Macular degeneration</span>{{ARROW}}</a>
+        <a href="#dry-eye"><span class="n">06</span><span class="t">Dry eye</span>{{ARROW}}</a>
+        <a href="#vision"><span class="n">07</span><span class="t">Eye exams</span>{{ARROW}}</a>
+        <a href="#more"><span class="n">08</span><span class="t">And more</span>{{ARROW}}</a>
+      </nav>
+
+      <article class="specialty" id="laser">
+        <div class="spec-head">
           <span class="eyebrow">01</span>
           <h2 class="h2">LASIK and PRK</h2>
-          <div class="photo"><img src="assets/img/v2/eye-lasik.svg" alt="An eye with a colored map of the cornea laid over it" loading="lazy"></div>
-        </div>
-        <div class="prose">
           <p class="lead">Laser vision correction reshapes the cornea so light focuses correctly, reducing your dependence on glasses and contact lenses.</p>
+        </div>
+        <figure class="spec-stage" data-stage="focus" style="--v: 0.12">
+          <div class="stage">
+            {{FOCUS}}
+            <div class="view" aria-hidden="true"><span class="lens"><img src="assets/img/tower-bridge.jpg" alt="" loading="lazy"></span><span class="tag">What you see</span></div>
+          </div>
+          <div class="dial">
+            <span>Nearsighted</span><span>In focus</span>
+            <input type="range" min="0" max="100" value="12" step="1" aria-label="Move the point where light focuses, from in front of the retina to on the retina" data-steps="Nearsighted: light focuses in front of the retina|Closer to the retina|In focus: light focuses on the retina">
+          </div>
+          <figcaption class="caption">Drag to bring the light to a focus on the retina. An illustration.</figcaption>
+        </figure>
+        <div class="spec-body prose">
           <p>It starts with a consultation. We measure your prescription, map your cornea in 3D and check the health of the whole eye to see whether laser correction suits you.</p>
           <p><strong>LASIK</strong> reshapes the cornea beneath a thin flap, and vision usually recovers within a day or two. <strong>PRK</strong> works on the surface with no flap. Healing is slower, and it is often the better choice for thinner corneas.</p>
           <p class="fineprint">As with any surgery there are risks, such as dry eye and glare or halos at night, and results vary. Your surgeon will go through them with you.</p>
         </div>
       </article>
 
-      <article class="topic" id="cataract">
-        <div class="meta">
+      <article class="specialty" id="cataract">
+        <div class="spec-head">
           <span class="eyebrow">02</span>
-          <h2 class="h2">Premium cataract surgery</h2>
-          <div class="photo"><img src="assets/img/v2/lens-implant.svg" alt="Illustration of a lens implant: a clear round lens with fine rings and two curved support arms" loading="lazy"></div>
-        </div>
-        <div class="prose">
+          <h2 class="h2">Cataract surgery</h2>
           <p class="lead">Cataract surgery replaces the eye's clouded lens with a clear one. The lens you choose shapes how you see afterward.</p>
+        </div>
+        <figure class="spec-stage" data-stage="sim" style="--v: 0.7">
+          <div class="stage sim sim-cataract">
+            <img src="assets/img/hero-sacramento.jpg" alt="The Sacramento skyline, shown the way a cataract can blur, dim and yellow it" loading="lazy">
+          </div>
+          <div class="dial">
+            <span>Clear lens</span><span>Dense cataract</span>
+            <input type="range" min="0" max="100" value="70" step="1" aria-label="How cloudy the lens is" data-steps="A clear lens|An early cataract|A moderate cataract|A dense cataract">
+          </div>
+          <figcaption class="caption">Drag to see how a cataract clouds and yellows vision. A simulation.</figcaption>
+        </figure>
+        <div class="spec-body prose">
           <p>We are premium lens implant specialists: detailed measurements, laser-assisted steps with the LenSx femtosecond laser, and lens implants chosen to reduce how much you depend on glasses.</p>
-          <dl class="lenses">
-            <div><dt>Light Adjustable Lens</dt><dd>The only lens that can be fine-tuned after surgery, with light treatments in our office. You wear UV-protective glasses until the final treatment.</dd></div>
-            <div><dt>Clareon PanOptix Pro</dt><dd>A trifocal lens for distance, computer and reading vision. Some people notice glare or halos around lights at night.</dd></div>
-            <div><dt>Toric lenses</dt><dd>Correct astigmatism at the time of surgery.</dd></div>
-            <div><dt>Standard lens</dt><dd>Clear vision at one distance, with glasses for the rest.</dd></div>
-          </dl>
           <p class="fineprint">Surgery is performed at an outpatient surgery center. Insurance generally covers cataract surgery with a standard lens; premium lenses and laser-assisted steps usually carry an added cost, which we go over at your consultation.</p>
+        </div>
+        <div class="spec-extra" data-chooser>
+          <div class="chooser-text">
+            <h3 class="h3">The lens you choose</h3>
+            <div class="seg" role="group" aria-label="Lens type">
+              <button type="button" data-choice="basic" aria-pressed="false">Basic</button>
+              <button type="button" data-choice="premium" aria-pressed="true">Premium</button>
+            </div>
+            <dl class="lenses" data-panel="basic" hidden>
+              <div><dt>Standard lens</dt><dd>Clear vision at one distance, with glasses for the rest.</dd></div>
+            </dl>
+            <dl class="lenses" data-panel="premium">
+              <div><dt>Light Adjustable Lens</dt><dd>The only lens that can be fine-tuned after surgery, with light treatments in our office. You wear UV-protective glasses until the final treatment.</dd></div>
+              <div><dt>Clareon PanOptix Pro</dt><dd>A trifocal lens for distance, computer and reading vision. Some people notice glare or halos around lights at night.</dd></div>
+              <div><dt>Toric lenses</dt><dd>Correct astigmatism at the time of surgery.</dd></div>
+            </dl>
+          </div>
+          <div class="stage wide">
+            <img data-panel="basic" hidden src="assets/img/v2/basic-lens.svg" alt="An eye seen from the front with a plain, clear lens implant behind the pupil" loading="lazy">
+            <img data-panel="premium" src="assets/img/v2/premium-lens.svg" alt="A cross-section of an eye with a lens implant focusing light on the retina. Beside it, the implant enlarged to show its fine rings." loading="lazy">
+          </div>
         </div>
       </article>
 
-      <article class="topic" id="glaucoma">
-        <div class="meta">
+      <article class="specialty" id="glaucoma">
+        <div class="spec-head">
           <span class="eyebrow">03</span>
           <h2 class="h2">Glaucoma</h2>
-          <figure class="compare glaucoma">
-            <div class="compare-stage" style="--pos: 55%">
-              <img src="assets/img/tower-bridge.jpg" alt="The Tower Bridge at dusk, shown two ways: with the edges of the picture gone dark, as advanced glaucoma can narrow vision, and in full as healthy eyes see it." loading="lazy">
-              <div class="compare-over" aria-hidden="true"><img src="assets/img/tower-bridge.jpg" alt="" loading="lazy"></div>
-              <span class="compare-tag l" aria-hidden="true">Advanced glaucoma</span>
-              <span class="compare-tag r" aria-hidden="true">Healthy vision</span>
-              <input class="compare-range" type="range" min="0" max="100" value="55" step="1" aria-label="Slide to compare vision with advanced glaucoma and healthy vision" data-valuetext="percent of the picture shown as with advanced glaucoma">
-              <div class="compare-handle" aria-hidden="true"></div>
-            </div>
-            <figcaption class="caption">Drag to compare. Glaucoma takes side vision first, slowly enough to go unnoticed. A simulation for illustration.</figcaption>
-          </figure>
-        </div>
-        <div class="prose">
           <p class="lead">Glaucoma damages the optic nerve, usually from pressure inside the eye. Early on there are often no symptoms, which is why regular checks matter.</p>
+        </div>
+        <figure class="spec-stage" data-stage="sim" style="--v: 0.6">
+          <div class="stage sim sim-glaucoma">
+            <img src="assets/img/tower-bridge.jpg" alt="The Tower Bridge at dusk, with the edges of the picture dimmed and blurred the way glaucoma can take side vision" loading="lazy">
+            <div class="fx" aria-hidden="true" style="background-image: url(assets/img/tower-bridge.jpg)"></div>
+          </div>
+          <div class="dial">
+            <span>Healthy vision</span><span>Advanced glaucoma</span>
+            <input type="range" min="0" max="100" value="60" step="1" aria-label="How far glaucoma has advanced" data-steps="Healthy vision|Early glaucoma|Moderate glaucoma|Advanced glaucoma">
+          </div>
+          <figcaption class="caption">Drag to see how glaucoma takes side vision first, slowly enough to go unnoticed. A simulation.</figcaption>
+        </figure>
+        <div class="spec-body prose">
           <p>We track eye pressure, your side vision and the optic nerve, using ZEISS OCT 3D imaging of the nerve fibers to help find damage early. Treatment is drops, laser or surgery, to help protect the vision you have.</p>
         </div>
       </article>
 
-      <article class="topic" id="diabetic">
-        <div class="meta">
+      <article class="specialty" id="diabetic">
+        <div class="spec-head">
           <span class="eyebrow">04</span>
           <h2 class="h2">Diabetic eye care</h2>
-          <div class="photo"><img src="assets/img/v2/eye-diabetic.svg" alt="The retina at the back of the eye, with its blood vessels and a few small spots where diabetes has damaged them" loading="lazy"></div>
-        </div>
-        <div class="prose">
           <p class="lead">Diabetes can damage the small blood vessels of the retina long before you notice a change in vision.</p>
+        </div>
+        <figure class="spec-stage" data-stage="xfade" style="--v: 0.5">
+          <div class="stage xfade">
+            <img src="assets/img/v2/eye-retina.svg" alt="The retina at the back of the eye as a doctor sees it, with the optic nerve and blood vessels. Small yellow spots show where diabetes has damaged the vessels." loading="lazy">
+            <img src="assets/img/v2/eye-diabetic.svg" alt="" loading="lazy">
+          </div>
+          <div class="dial">
+            <span>Healthy retina</span><span>Diabetic changes</span>
+            <input type="range" min="0" max="100" value="50" step="1" aria-label="How much diabetic damage the retina shows" data-steps="A healthy retina|Early diabetic changes|Diabetic changes">
+          </div>
+          <figcaption class="caption">The retina as your doctor sees it. Drag to show where diabetes has damaged blood vessels. An illustration.</figcaption>
+        </figure>
+        <div class="spec-body prose">
           <p>A yearly dilated exam catches these changes early, when treatment works best. We coordinate with your primary care doctor.</p>
         </div>
       </article>
 
-      <article class="topic" id="macular">
-        <div class="meta">
+      <article class="specialty" id="macular">
+        <div class="spec-head">
           <span class="eyebrow">05</span>
           <h2 class="h2">Macular degeneration</h2>
-          <div class="photo plain" style="background: var(--surface)"><img src="assets/img/v2/amsler-grid.svg" alt="Two Amsler grids. On the left, a healthy macula sees every line straight. On the right, with macular degeneration, the lines near the center bend and a gray smudge covers the middle." loading="lazy"></div>
-          <p class="caption">How an Amsler grid can look. An illustration, not a self-test.</p>
-        </div>
-        <div class="prose">
           <p class="lead">Macular degeneration affects the center of the retina, where reading and face-recognition vision lives.</p>
+        </div>
+        <figure class="spec-stage" data-stage="amsler" style="--v: 0.55">
+          <div class="stage amsler" role="img" aria-label="An Amsler grid: a square grid with a dot in the middle. With macular degeneration the lines near the center bend and a gray smudge covers the middle."></div>
+          <div class="dial">
+            <span>Healthy macula</span><span>Macular degeneration</span>
+            <input type="range" min="0" max="100" value="55" step="1" aria-label="How much the grid is distorted" data-steps="Every line straight|Lines near the center begin to bend|Lines bend and a smudge covers the center">
+          </div>
+          <figcaption class="caption">How an Amsler grid can look. An illustration, not a self-test.</figcaption>
+        </figure>
+        <div class="spec-body prose">
           <p>We image the macula to follow changes over time. The wet form is treated with medication that can slow or stop vision loss; the dry form is managed with nutrition guidance and monitoring at home.</p>
         </div>
       </article>
 
-      <article class="topic" id="dry-eye">
-        <div class="meta">
+      <article class="specialty" id="dry-eye">
+        <div class="spec-head">
           <span class="eyebrow">06</span>
           <h2 class="h2">Dry eye therapy</h2>
-          <div class="photo"><img src="assets/img/v2/eye-dry.svg" alt="An eye whose tear film has broken into dry patches, with a tear drop above it" loading="lazy"></div>
-        </div>
-        <div class="prose">
           <p class="lead">Dry, gritty or watery eyes are common, and treatable.</p>
+        </div>
+        <figure class="spec-stage" data-stage="xfade" style="--v: 0.6">
+          <div class="stage xfade">
+            <img src="assets/img/v2/eye-tears.svg" alt="An eye seen from the front. Its smooth film of tears breaks into dry patches." loading="lazy">
+            <img src="assets/img/v2/eye-dry.svg" alt="" loading="lazy">
+          </div>
+          <div class="dial">
+            <span>Just blinked</span><span>Seconds later</span>
+            <input type="range" min="0" max="100" value="60" step="1" aria-label="Time since the last blink" data-steps="Just blinked: a smooth tear film|The tear film begins to break up|Dry patches on the surface of the eye">
+          </div>
+          <figcaption class="caption">In a dry eye the tear film breaks into dry patches soon after a blink. An illustration.</figcaption>
+        </figure>
+        <div class="spec-body prose">
           <p>We find the cause, whether tear quantity, tear quality or eyelid health, and treat it with prescription drops, tear-duct plugs or lid therapy.</p>
         </div>
       </article>
 
-      <article class="topic" id="vision">
-        <div class="meta">
+      <article class="specialty" id="vision">
+        <div class="spec-head">
           <span class="eyebrow">07</span>
           <h2 class="h2">Comprehensive eye exams</h2>
-          <div class="photo"><img src="assets/img/v2/eye-exam.svg" alt="An eye behind a test lens, above a line of eye chart letters" loading="lazy"></div>
-        </div>
-        <div class="prose">
           <p class="lead">Routine and diabetic eye exams and glasses prescriptions with our optometrists, Drs. Chun and Minhas.</p>
+        </div>
+        <figure class="spec-stage" data-lenses>
+          <div class="stage chart" data-lens="1" role="img" aria-label="An eye chart seen through a round test lens. Lens 1 leaves the letters blurred and lens 2 brings them into focus.">
+            <div class="aperture" aria-hidden="true">
+              <div class="letters"><span>E</span><span>F P</span><span>T O Z</span><span>L P E D</span><span>P E C F D</span></div>
+            </div>
+          </div>
+          <div class="seg" role="group" aria-label="Which lens is clearer?">
+            <span class="q" aria-hidden="true">Which is clearer?</span>
+            <button type="button" data-lens="1" aria-pressed="true" aria-label="Lens 1">1</button>
+            <button type="button" data-lens="2" aria-pressed="false" aria-label="Lens 2">2</button>
+          </div>
+        </figure>
+        <div class="spec-body prose">
           <p>If an exam finds something that needs medical care, it continues in the same office with our surgeons. We do not fit contact lenses or sell glasses.</p>
         </div>
       </article>

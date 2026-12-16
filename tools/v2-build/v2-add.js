@@ -13,29 +13,120 @@
   if (bar) bar.addEventListener('focusout', function () { setTimeout(onScroll, 0); });
 })();
 
-/* ---------- V2: vision comparison ---------- */
+/* ---------- V2: technology panel. Hover or focus a row to see its blurb; a click keeps it open. ---------- */
 (function () {
-  document.querySelectorAll('.compare-range').forEach(function (range) {
-    var stage = range.closest('.compare-stage');
-    function set() {
-      stage.style.setProperty('--pos', range.value + '%');
-      range.setAttribute('aria-valuetext', range.value + ' ' + (range.getAttribute('data-valuetext') || 'percent'));
+  var root = document.querySelector('[data-tech]');
+  if (!root) return;
+  var eye = root.querySelector('[data-tech-eye]'), svg = eye.querySelector('svg');
+  var items = [].slice.call(root.querySelectorAll('.tech-item'));
+  var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var pinned = null, peek = null;
+  function render() {
+    var shown = peek || pinned;
+    items.forEach(function (it) {
+      var btn = it.querySelector('button'), k = btn.getAttribute('data-tech');
+      it.classList.toggle('is-shown', k === shown);
+      it.classList.toggle('is-open', k === pinned);
+      btn.setAttribute('aria-expanded', k === pinned ? 'true' : 'false');
+      if (k === shown) {
+        eye.setAttribute('data-mode', k);
+        if (svg) svg.setAttribute('aria-label', btn.getAttribute('data-label'));
+      }
+    });
+    root.classList.toggle('has-pop', !!shown);
+  }
+  items.forEach(function (it) {
+    var btn = it.querySelector('button'), k = btn.getAttribute('data-tech');
+    btn.addEventListener('click', function () {
+      if (pinned === k) { pinned = null; peek = null; } else { pinned = k; }
+      render();
+    });
+    if (canHover) {
+      it.addEventListener('mouseenter', function () { peek = k; render(); });
+      it.addEventListener('mouseleave', function () { if (peek === k) { peek = null; render(); } });
     }
-    range.addEventListener('input', set);
-    set();
+    btn.addEventListener('focus', function () { if (btn.matches(':focus-visible')) { peek = k; render(); } });
+    btn.addEventListener('blur', function () { if (peek === k) { peek = null; render(); } });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && (pinned || peek)) { pinned = null; peek = null; render(); }
   });
 })();
 
-/* ---------- V2: technology panel, choose what the eye shows ---------- */
+/* ---------- V2: Specialties page. A slider under each picture sets --v from 0 to 1; the styles do the rest. ---------- */
 (function () {
-  document.querySelectorAll('[data-tech-eye]').forEach(function (eye) {
-    var svg = eye.querySelector('svg');
-    var buttons = document.querySelectorAll('[data-tech-for="' + eye.id + '"]');
-    buttons.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        eye.setAttribute('data-mode', btn.getAttribute('data-tech'));
-        if (svg) svg.setAttribute('aria-label', btn.getAttribute('data-label'));
-        buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+  var draw = {
+    // Light through the eye: the slider moves the point of focus from in front of the retina onto it.
+    focus: function (stage, v) {
+      var fx = 6.6 + 3.5 * v, k = 1 - 17.5 / (fx + 7.4);
+      stage.querySelectorAll('.ray').forEach(function (r) {
+        var y = +r.getAttribute('data-y'), yl = y * 0.7, xc = -4.74 - Math.sqrt(60.84 - y * y);
+        r.setAttribute('d', 'M-30 ' + y + 'L' + xc.toFixed(2) + ' ' + y + 'L-7.4 ' + yl.toFixed(2) + 'L10.1 ' + (yl * k).toFixed(2));
+      });
+      ['.spot', '.halo'].forEach(function (sel) { var el = stage.querySelector(sel); if (el) el.setAttribute('cx', fx.toFixed(2)); });
+      var blur = stage.querySelector('.blur');
+      if (blur) blur.setAttribute('ry', (0.06 + 1.82 * Math.abs(k)).toFixed(2));
+      var svg = stage.querySelector('svg');
+      if (svg) svg.setAttribute('aria-label', 'A cross-section of an eye. Light comes to a focus ' + (v > 0.92 ? 'on the retina.' : 'in front of the retina, as in a nearsighted eye.'));
+    },
+    // An Amsler grid whose lines bend near the center as the slider moves.
+    amsler: function (stage, v) {
+      var box = stage.querySelector('.amsler');
+      if (!box) return;
+      var N = 12, S = 20, X0 = 80, Y0 = 30, CX = 200, CY = 150, i, t;
+      if (!box.firstChild) {
+        var h = '<svg viewBox="0 0 400 300" aria-hidden="true" focusable="false"><defs><radialGradient id="amsler-smudge"><stop offset="0" stop-color="#8794a8" stop-opacity="0.96"/><stop offset="0.5" stop-color="#8794a8" stop-opacity="0.6"/><stop offset="1" stop-color="#8794a8" stop-opacity="0"/></radialGradient></defs>';
+        for (i = 0; i <= 2 * N + 1; i++) h += '<path fill="none" stroke="#b3cfea" stroke-opacity="' + (i % (N + 1) === 0 || i % (N + 1) === N ? '0.95' : '0.6') + '" stroke-width="1"/>';
+        box.innerHTML = h + '<circle class="smudge" cx="' + CX + '" cy="' + CY + '" r="62" fill="url(#amsler-smudge)"/><circle cx="' + CX + '" cy="' + CY + '" r="3.2" fill="#fff"/></svg>';
+      }
+      function at(x, y) {
+        var dx = x - CX, dy = y - CY, a = v * 9 * Math.exp(-(dx * dx + dy * dy) / 6050);
+        return (x + a * Math.sin(dy / 13 + 1)).toFixed(1) + ' ' + (y + a * Math.cos(dx / 11)).toFixed(1);
+      }
+      var paths = box.querySelectorAll('path');
+      for (i = 0; i <= N; i++) {
+        var hz = '', vt = '';
+        for (t = 0; t <= N * S; t += 5) {
+          hz += (t ? 'L' : 'M') + at(X0 + t, Y0 + i * S);
+          vt += (t ? 'L' : 'M') + at(X0 + i * S, Y0 + t);
+        }
+        paths[i].setAttribute('d', hz);
+        paths[N + 1 + i].setAttribute('d', vt);
+      }
+      box.querySelector('.smudge').setAttribute('opacity', Math.max(0, (v - 0.25) / 0.75).toFixed(2));
+    }
+  };
+  document.querySelectorAll('[data-stage]').forEach(function (stage) {
+    var input = stage.querySelector('input[type="range"]');
+    if (!input) return;
+    var steps = (input.getAttribute('data-steps') || '').split('|'), fn = draw[stage.getAttribute('data-stage')];
+    function set() {
+      var v = input.value / 100;
+      stage.style.setProperty('--v', v);
+      if (steps.length > 1) input.setAttribute('aria-valuetext', steps[Math.min(steps.length - 1, Math.floor(v * steps.length))]);
+      if (fn) fn(stage, v);
+    }
+    input.addEventListener('input', set);
+    set();
+  });
+  // "Which is clearer, 1 or 2?"
+  document.querySelectorAll('[data-lenses]').forEach(function (fig) {
+    var chart = fig.querySelector('.chart'), btns = fig.querySelectorAll('button[data-lens]');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        chart.setAttribute('data-lens', b.getAttribute('data-lens'));
+        btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  });
+  // Basic or premium lens: swap the picture and the list.
+  document.querySelectorAll('[data-chooser]').forEach(function (box) {
+    var btns = box.querySelectorAll('button[data-choice]');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var c = b.getAttribute('data-choice');
+        btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        box.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== c; });
       });
     });
   });

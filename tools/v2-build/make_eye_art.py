@@ -265,6 +265,7 @@ fundus = (f'<defs><radialGradient id="{uid}f" cx="42%" cy="50%" r="62%"><stop of
           f'<circle cx="{dx}" cy="{dy}" r="25" fill="url(#{uid}d)"/><circle cx="{dx}" cy="{dy}" r="9" fill="#fff"/>'
           f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="1.6"/>')
 with open(os.path.join(OUT, 'eye-diabetic.svg'), 'w', encoding='utf-8', newline='\n') as fh: fh.write(page(920, 500, fundus, uid))
+with open(os.path.join(OUT, 'eye-retina.svg'), 'w', encoding='utf-8', newline='\n') as fh: fh.write(page(920, 500, fundus.replace(''.join(spots), ''), uid))
 
 # ---------- Dry eye: a tear film that has broken into patches ----------
 uid = 'de-'
@@ -273,11 +274,15 @@ patches = ('M236 262C250 236 292 230 318 246C340 260 330 292 304 298C276 304 226
            'M226 334C244 324 270 332 272 350C274 366 250 374 234 366C220 358 214 342 226 334Z',
            'M352 236C366 228 388 236 388 252C388 266 368 272 356 264C346 258 342 242 352 236Z')
 drop = lambda x, y, k: f'<path d="M{x} {y - 34 * k}C{x + 20 * k} {y - 6 * k} {x + 20 * k} {y + 18 * k} {x} {y + 18 * k}C{x - 20 * k} {y + 18 * k} {x - 20 * k} {y - 6 * k} {x} {y - 34 * k}Z" fill="{SKY}" fill-opacity="0.35" stroke="#fff" stroke-width="2" filter="url(#{uid}glow)"/>'
-dry = (f'<g transform="translate(160 -50)">{defs(uid)}{hud()}{base_eye(uid, pupil=56)}'
-       f'<g clip-path="url(#{uid}lid)"><g clip-path="url(#{uid}irisclip)">'
-       + ''.join(f'<path d="{d}" fill="#fff" fill-opacity="0.14" stroke="#fff" stroke-opacity="0.9" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round"/>' for d in patches)
-       + f'</g></g>{drop(300, 108, 1)}{drop(352, 86, 0.5)}</g>')
-with open(os.path.join(OUT, 'eye-dry.svg'), 'w', encoding='utf-8', newline='\n') as fh: fh.write(page(920, 500, dry, uid))
+def dry_eye(broken):
+    film = (f'<circle cx="300" cy="300" r="150" fill="#fff" fill-opacity="0.07"/>'
+            f'<path d="{arc(300, 300, 128, 196, 262)}" stroke="#fff" stroke-opacity="0.7" stroke-width="5" fill="none" stroke-linecap="round"/>'
+            f'<path d="{arc(300, 300, 136, 20, 62)}" stroke="#fff" stroke-opacity="0.28" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    spots = ''.join(f'<path d="{d}" fill="{DEEP}" fill-opacity="0.34" stroke="#fff" stroke-opacity="0.9" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round"/>' for d in patches)
+    return (f'<g transform="translate(160 -50)">{defs(uid)}{hud()}{base_eye(uid, pupil=56)}'
+            f'<g clip-path="url(#{uid}lid)"><g clip-path="url(#{uid}irisclip)">{spots if broken else film}</g></g></g>')
+for name, broken in (('eye-tears.svg', False), ('eye-dry.svg', True)):
+    with open(os.path.join(OUT, name), 'w', encoding='utf-8', newline='\n') as fh: fh.write(page(920, 500, dry_eye(broken), uid))
 
 # ---------- Eye exams: an eye behind a trial lens, with a line of chart letters ----------
 uid = 'ex-'
@@ -321,4 +326,30 @@ call = (f'<path d="M{f(OX - 7.4 * S2)} {f(OY - 3.2 * S2)}L716 132" stroke="{MIST
         f'<circle cx="776" cy="112" r="86" fill="{DEEP}" fill-opacity="0.9" stroke="{MIST}" stroke-opacity="0.55"/>'
         f'<g transform="rotate(-18 776 112)">{implant(uid, 776, 112, 46, 30, rings=9, glow=False)}</g>')
 save('premium-2-section.svg', f'{head}<g transform="translate({OX} {OY}) scale({S2})">{xsec(uid, lens="iol", rays=RAYS)}{focus}</g>{call}', uid)
+
+# ---------- chosen 2026-12-15: Basic 1 and Premium 2 ----------
+uid = 'bl-'
+with open(os.path.join(OUT, 'basic-lens.svg'), 'w', encoding='utf-8', newline='\n') as fh:
+    fh.write(page(920, 500, f'<g transform="translate(160 -50)">{defs(uid)}{hud()}{base_eye(uid)}{implant(uid, 300, 300, 64, 58, rings=0)}</g>', uid))
+uid = 'pl-'
+head = f'<defs>{defs(uid)[6:-7]}{xdefs(uid)}</defs>'
+call = (f'<path d="M{f(OX - 7.4 * S2)} {f(OY - 3.2 * S2)}L690 150" stroke="{MIST}" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 5"/>'
+        f'<circle cx="752" cy="118" r="82" fill="{DEEP}" fill-opacity="0.9" stroke="{MIST}" stroke-opacity="0.55"/>'
+        f'<g transform="rotate(-18 752 118)">{implant(uid, 752, 118, 44, 28, rings=9, glow=False)}</g>')
+with open(os.path.join(OUT, 'premium-lens.svg'), 'w', encoding='utf-8', newline='\n') as fh:
+    fh.write(page(920, 500, f'{head}<g transform="translate({OX} {OY}) scale({S2})">{xsec(uid, lens="iol", rays=RAYS)}{focus}</g>{call}', uid))
+
+# ---------- LASIK and PRK: where light comes to a focus. The script moves the focus with the slider. ----------
+uid = 'fo-'
+FX0 = 6.6                                   # nearsighted: the focus falls in front of the retina
+def ray_d(y, fx):
+    xc = -4.74 - math.sqrt(7.8 ** 2 - y ** 2); yl = y * 0.7
+    return f'M-30 {y}L{xc:.2f} {y}L-7.4 {yl:.2f}L10.1 {yl * (1 - 17.5 / (fx + 7.4)):.2f}'
+rays = ''.join(f'<path class="ray" data-y="{y}" d="{ray_d(y, FX0)}" fill="none" stroke="#fff" stroke-opacity="{op}" stroke-width="0.07"/>' for y, op in RAYS)
+focus_svg = (f'<svg class="focus-svg" viewBox="0 0 800 600" role="img" aria-label="A cross-section of an eye. Light comes to a focus in front of the retina, as in a nearsighted eye." focusable="false">'
+             f'<defs>{defs(uid)[6:-7]}{xdefs(uid)}</defs>'
+             f'<g transform="translate(392 300) scale(22.5)">{xsec(uid, lens="natural")}{rays}'
+             f'<ellipse class="blur" cx="10.1" cy="0" rx="0.18" ry="0.5" fill="#fff" fill-opacity="0.35"/>'
+             f'<circle class="spot" cx="{FX0}" cy="0" r="0.3" fill="#fff"/><circle class="halo" cx="{FX0}" cy="0" r="0.9" fill="#fff" fill-opacity="0.22"/></g></svg>')
+with open(os.path.join(HERE, 'focus-eye.partial.html'), 'w', encoding='utf-8', newline='\n') as fh: fh.write(focus_svg)
 print('art written')
