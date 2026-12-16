@@ -304,12 +304,10 @@ os.makedirs(OPT, exist_ok=True)
 def save(name, body, uid):
     with open(os.path.join(OPT, name), 'w', encoding='utf-8', newline='\n') as fh: fh.write(page(920, 500, body, uid))
 
-# 1. front view: the implant in place, plain or with the rings of a multifocal lens; and the corneal map
+# 1. front view: the implant in place, plain or with the rings of a multifocal lens
 for name, rings in (('basic-1-front.svg', 0), ('premium-1-front.svg', 9)):
     uid = 'o1-'
     save(name, f'<g transform="translate(160 -50)">{defs(uid)}{hud()}{base_eye(uid)}{implant(uid, 300, 300, 64, 58, rings=rings)}</g>', uid)
-with open(os.path.join(OUT, 'eye-lasik.svg'), encoding='utf-8') as fh: cur = fh.read()
-with open(os.path.join(OPT, 'prk-1-front.svg'), 'w', encoding='utf-8', newline='\n') as fh: fh.write(cur)
 
 # 2. drawn cross-section
 S2, OX, OY = 17.2, 432, 250
@@ -323,11 +321,4 @@ call = (f'<path d="M{f(OX - 7.4 * S2)} {f(OY - 3.2 * S2)}L716 132" stroke="{MIST
         f'<circle cx="776" cy="112" r="86" fill="{DEEP}" fill-opacity="0.9" stroke="{MIST}" stroke-opacity="0.55"/>'
         f'<g transform="rotate(-18 776 112)">{implant(uid, 776, 112, 46, 30, rings=9, glow=False)}</g>')
 save('premium-2-section.svg', f'{head}<g transform="translate({OX} {OY}) scale({S2})">{xsec(uid, lens="iol", rays=RAYS)}{focus}</g>{call}', uid)
-# PRK: the laser reshapes the surface of the cornea; the lens is untouched
-xc = -4.74 - math.sqrt(7.8 ** 2 - 3.25 ** 2)
-beam = (f'<defs><linearGradient id="{uid}beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{SKY}" stop-opacity="0"/><stop offset="1" stop-color="{SKY}" stop-opacity="0.5"/></linearGradient></defs>'
-        f'<path d="M-30 -3.25L{xc:.2f} -3.25A7.8 7.8 0 0 0 {xc:.2f} 3.25L-30 3.25Z" fill="url(#{uid}beam)"/>'
-        f'<path d="M{xc:.2f} -3.25A7.8 7.8 0 0 0 {xc:.2f} 3.25" fill="none" stroke="{SKY}" stroke-opacity="0.6" stroke-width="0.6" stroke-linecap="round"/>'
-        f'<path d="M{xc:.2f} -3.25A7.8 7.8 0 0 0 {xc:.2f} 3.25" fill="none" stroke="#fff" stroke-width="0.24" stroke-linecap="round"/>')
-save('prk-2-section.svg', f'{head}<g transform="translate({OX + 40} {OY}) scale({S2})">{xsec(uid, lens="natural")}{beam}</g>', uid)
 print('art written')
