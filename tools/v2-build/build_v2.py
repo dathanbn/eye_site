@@ -5,7 +5,7 @@ import json, os, re, sys
 
 ROOT, SCRATCH = sys.argv[1], sys.argv[2]
 V1, V2 = os.path.join(ROOT, 'site'), os.path.join(ROOT, 'site-v2')
-VER = '54'
+VER = '55'
 
 def read(p):
     with open(p, encoding='utf-8') as f: return f.read()
@@ -239,14 +239,32 @@ s = common(read(os.path.join(V1, 'eye-education.html')))
 s, n = re.subn(r'(<div class="meta">)<span class="eyebrow">[^<]*</span>', r'\1', s)
 if n != 6: raise SystemExit('education labels')
 EDU = [('', '#cataracts', 'Cataracts'), ('', '#glaucoma', 'Glaucoma'), ('', '#laser-refractive', 'Laser refractive surgery'), ('', '#dry-eyes', 'Dry eyes'),
-       ('', '#floaters', 'Floaters'), ('', '#videos', 'Procedure videos')]
-# the videos are the highlight of this page, so they lead the directory as a band of their own
-FEATURE = ('<a class="vfeature" href="#educational-videos"><span class="thumbs">'
-           + ''.join(f'<img src="{VID[i]["poster"]}" alt="" width="540" height="960">' for i in ('19-cataract', '07-dilation', '02-one-or-two'))
-           + f'</span><span class="txt"><span class="t">Educational videos</span><span class="s">{len(videos)} one-minute answers</span></span>'
-           + f'<span class="go">{ARROW}</span></a>')
+       ('', '#floaters', 'Floaters'), ('', '#growths', 'Styes and growths'), ('', '#pink-eye', 'Pink eye'), ('', '#videos', 'Procedure videos')]
+# a quiet row under the directory that leads to the videos
+FEATURE = (f'<a class="vfeature" href="#educational-videos"><span class="play">{PLAY}</span>'
+           f'<span class="txt"><span class="t">Educational videos</span><span class="s">One-minute answers</span></span>{ARROW}</a>')
+# two more topics, so the directory fills its grid. Written for V2 and not yet read by a doctor.
+TOPICS = """      <article class="topic" id="growths">
+        <div class="meta"><h2 class="h2">Styes and growths</h2></div>
+        <div class="prose">
+          <p class="lead">A stye is a tender bump on the eyelid from a blocked or infected oil gland. A pterygium is a fleshy growth on the white of the eye, linked to years of sun and wind, that can spread slowly onto the cornea.</p>
+          <p><strong>What you notice.</strong> A stye is red, sore and swollen. A pterygium is usually painless, but the eye can feel gritty or look red, and vision can blur if the growth spreads across the cornea.</p>
+          <p><strong>What we do.</strong> Most styes clear in a week or two with warm compresses; one that lingers may need treatment. A pterygium is watched and kept comfortable with drops, and can be removed with surgery if it affects your vision or comfort.</p>
+        </div>
+      </article>
+
+      <article class="topic" id="pink-eye">
+        <div class="meta"><h2 class="h2">Pink eye</h2></div>
+        <div class="prose">
+          <p class="lead">Pink eye, or conjunctivitis, is inflammation of the thin clear layer over the white of the eye. The cause is usually a virus, bacteria or an allergy.</p>
+          <p><strong>What you notice.</strong> Redness, watering or discharge, and a gritty feeling. Itching points to allergy. Viral and bacterial pink eye spread easily, so wash your hands often and do not share towels.</p>
+          <p><strong>What we do.</strong> Find the cause, because the treatment differs. Viral pink eye usually clears on its own within one to two weeks, bacterial pink eye may need antibiotic drops, and allergy is treated with allergy drops. Call us the same day for eye pain, sensitivity to light or blurred vision.</p>
+        </div>
+      </article>
+
+"""
 s = rep(s, '  <section class="section tight">\n    <div class="container">\n      <article class="topic" id="cataracts">',
-        '  <section class="section tight">\n    <div class="container">\n      ' + FEATURE + '\n      ' + index(EDU, 'On this page', ' down') + '\n      <article class="topic" id="cataracts">')
+        '  <section class="section tight">\n    <div class="container">\n      ' + index(EDU, 'On this page', ' down with-row') + '\n      ' + FEATURE + '\n      <article class="topic" id="cataracts">')
 s = rep(s, 'Treatment lowers pressure with drops, laser or surgery, and the vision you have is protected.', 'Treatment lowers pressure with drops, laser or surgery, to help protect the vision you have.')
 # a video or two beside the topic it explains
 for tid, ids in (('cataracts', ('19-cataract', '18-measuring-for-cataract-surgery')), ('glaucoma', ('20-glaucoma',)),
@@ -254,6 +272,7 @@ for tid, ids in (('cataracts', ('19-cataract', '18-measuring-for-cataract-surger
     s, n = re.subn(rf'(<article class="topic" id="{tid}">\s*<div class="meta"><h2 class="h2">[^<]*</h2>)(</div>)', lambda m: m.group(1) + watch(*ids) + m.group(2), s)
     if n != 1: raise SystemExit('education video: ' + tid)
 VIDEOS = '    </div>\n  </section>\n\n' + vsection(vgroups(), ' id="educational-videos"') + '\n  <section class="section tight">\n    <div class="container">\n'
+s = rep(s, '      <article class="topic" id="videos">', TOPICS + '      <article class="topic" id="videos">')
 i = s.index('      <article class="topic" id="videos">')
 s = s[:i].rstrip() + '\n' + VIDEOS + s[i:]
 s = rep(s, 'A laser can reshape it so light focuses correctly without glasses.', 'A laser can reshape it so light focuses more accurately, reducing your dependence on glasses and contact lenses.')
