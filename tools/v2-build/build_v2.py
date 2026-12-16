@@ -190,11 +190,9 @@ s = rep(s, '<div class="section-head split">\n        <div><span class="eyebrow"
         doc_head('Ophthalmologists', 'Jump to an ophthalmologist', [('jones', 'Jones'), ('serdahl', 'Serdahl'), ('kira', 'Kira'), ('palmer', 'Palmer'), ('rashidi', 'Rashidi')]))
 s = rep(s, '<div class="section-head split">\n        <div><span class="eyebrow">Optometrists</span><h2 class="h2" style="margin-top: 12px">Eye exams and medical eye care, alongside the surgeons</h2></div>\n      </div>',
         doc_head('Optometrists', 'Jump to an optometrist', [('chun', 'Chun'), ('minhas', 'Minhas')]))
-# Dr. Jones does not speak Spanish (owner, 2026-12-15)
+# Dr. Jones does not speak Spanish (owner, 2026-12-15); the line is gone from site/ too, so only check it stays gone
 a, b = s.index('<article class="profile" id="jones">'), s.index('<article class="profile" id="serdahl">')
-jones = rep(s[a:b], '\n            <dt>Languages</dt><dd>English, Spanish</dd>', '')
-assert 'Spanish' not in jones
-s = s[:a] + jones + s[b:]
+assert 'Spanish' not in s[a:b]
 s = rep(s, '\n        <p class="lead">Request an appointment with any of our doctors at either office. We confirm by phone within one business day.</p>', '')
 write(os.path.join(V2, 'doctors.html'), s)
 
