@@ -165,51 +165,12 @@ main .doc-jump > a:not(.btn):not(.link) { display: grid; justify-items: center; 
 .watch .vcard .thumb { width: 48px; height: 64px; }
 .prose a.vcard:not(.btn):not(.link) { text-decoration: none; }
 .spec-body .watch { margin-top: 0; padding-top: var(--space-2); border-top: 1px solid var(--hairline); }
-.vlist[hidden] { display: none; }
-.vlist.one { grid-template-columns: minmax(0, 1fr); }
 
-/* Video section, layout 1: a few picks, the rest behind one line */
-.vmore { margin-top: var(--space-6); }
-.vmore summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font: 500 14px/1.2 var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); }
-.vmore summary::-webkit-details-marker { display: none; }
-.vmore summary svg { width: 16px; height: 16px; transform: rotate(90deg); transition: transform var(--base) var(--ease); }
-.vmore[open] summary svg { transform: rotate(-90deg); }
-.vmore[open] summary { margin-bottom: var(--space-6); }
-.vmore summary .less, .vmore[open] summary .more { display: none; }
-.vmore[open] summary .less { display: inline; }
-/* layout 2: one group at a time */
-.vtabs .seg { margin-bottom: var(--space-2); }
-.vtabs .seg button { padding: 0 14px; }
-.vtabs .vlist .vcard:nth-child(-n+3) { border-top-color: transparent; }
-@media (max-width: 1023px) { .vtabs .vlist .vcard:nth-child(3) { border-top-color: var(--hairline); } }
-@media (max-width: 639px) { .vtabs .vlist .vcard:nth-child(2) { border-top-color: var(--hairline); } }
-/* layout 3: a row that slides sideways */
-.shelf-nav { display: flex; gap: var(--space-2); justify-content: flex-end; margin: calc(-1 * var(--space-12)) 0 var(--space-6); }
-.shelf-nav button { width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 1px solid var(--hairline); background: var(--canvas); color: var(--ink); cursor: pointer; display: grid; place-items: center; transition: background-color var(--fast) var(--ease), opacity var(--fast) var(--ease); }
-.shelf-nav button svg { width: 18px; height: 18px; }
-.shelf-nav button[data-dir="-1"] svg { transform: rotate(180deg); }
-.shelf-nav button[aria-disabled="true"] { opacity: 0.35; cursor: default; }
-@media (hover: hover) and (pointer: fine) { .shelf-nav button:not([aria-disabled="true"]):hover { background: var(--ice); } .scard:hover .title, .spot-main:hover .title { color: var(--blue); } }
-.shelf-track { display: flex; gap: var(--space-6); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 4px; scrollbar-width: none; padding: 4px; margin: -4px; }
-.shelf-track::-webkit-scrollbar { display: none; }
-.scard { flex: 0 0 clamp(148px, 15.5vw, 196px); scroll-snap-align: start; display: grid; gap: 10px; align-content: start; color: inherit; text-decoration: none; }
-.scard .thumb, .spot-main .thumb { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: var(--radius-sm); overflow: hidden; background: var(--navy); }
-.scard .thumb img, .spot-main .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
-.scard .thumb svg, .spot-main .thumb svg { position: absolute; left: 12px; bottom: 12px; width: 18px; height: 18px; color: #fff; }
-.scard .title { font: 400 17px/1.3 var(--font-serif); color: var(--ink); letter-spacing: -0.01em; transition: color var(--fast) var(--ease); }
-.scard .time, .spot-main .time { font: 400 14px/1 var(--font-sans); color: var(--mute); font-variant-numeric: tabular-nums; }
-@media (max-width: 599px) { .shelf-nav { margin-top: 0; justify-content: flex-start; } }
-/* layout 4: one featured video and a short list */
-.spot { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
-.spot-main { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: var(--space-6); align-items: center; color: inherit; text-decoration: none; }
-.spot-main .txt { display: grid; gap: var(--space-3); }
-.spot-main .title { font: 400 clamp(24px, 2.3vw, 30px)/1.2 var(--font-serif); color: var(--ink); letter-spacing: -0.01em; transition: color var(--fast) var(--ease); }
-.spot-main .blurb { font-size: 16px; font-weight: 400; line-height: 1.55; color: var(--slate); }
-@media (max-width: 899px) { .spot { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 479px) { .spot-main { grid-template-columns: minmax(0, 120px) minmax(0, 1fr); gap: var(--space-4); } }
-/* the preview page that shows the four layouts */
-.opt-intro { display: grid; gap: var(--space-2); padding-block: var(--space-8) var(--space-6); }
-.opt-intro p { max-width: 62ch; }
+/* Video section: each group shows five, and the sixth place opens the rest */
+.vcard[hidden], .vmore[hidden] { display: none; }
+.vmore { display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 8px 0; border: 0; border-top: 1px solid var(--hairline); border-radius: 0; background: transparent; cursor: pointer; text-align: left; font: 500 14px/1.2 var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); }
+.vmore svg { width: 16px; height: 16px; transform: rotate(90deg); transition: transform var(--base) var(--ease); }
+.vmore[aria-expanded="true"] svg { transform: rotate(-90deg); }
 
 /* The pop-up player: only the video and its controls */
 html.is-modal-open { overflow: hidden; }

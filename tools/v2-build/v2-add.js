@@ -308,22 +308,20 @@
     });
   });
 
-  // A row of videos that slides sideways, with arrow buttons.
-  document.querySelectorAll('[data-shelf]').forEach(function (shelf) {
-    var track = shelf.querySelector('.shelf-track'), btns = shelf.querySelectorAll('button[data-dir]');
-    if (!track) return;
-    function sync() {
-      var max = track.scrollWidth - track.clientWidth - 6;
-      btns.forEach(function (b) { b.setAttribute('aria-disabled', (b.getAttribute('data-dir') === '-1' ? track.scrollLeft <= 6 : track.scrollLeft >= max) ? 'true' : 'false'); });
+  // A group with more than five videos: the sixth place opens the rest, and closes them again.
+  document.querySelectorAll('button[data-more]').forEach(function (btn) {
+    var extras = btn.parentNode.querySelectorAll('[data-extra]'), label = btn.querySelector('span');
+    function set(open) {
+      extras.forEach(function (e) { e.hidden = !open; });
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      label.textContent = open ? 'Fewer videos' : 'See more videos';
     }
-    btns.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        track.scrollBy({ left: parseInt(b.getAttribute('data-dir'), 10) * track.clientWidth * 0.8, behavior: smooth ? 'smooth' : 'auto' });
-      });
+    btn.hidden = false;
+    set(false);
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      set(open);
+      if (open && extras.length) extras[0].focus();
     });
-    track.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', sync);
-    sync();
   });
 })();
