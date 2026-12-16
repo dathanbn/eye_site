@@ -5,7 +5,7 @@ import json, os, re, sys
 
 ROOT, SCRATCH = sys.argv[1], sys.argv[2]
 V1, V2 = os.path.join(ROOT, 'site'), os.path.join(ROOT, 'site-v2')
-VER = '51'
+VER = '52'
 
 def read(p):
     with open(p, encoding='utf-8') as f: return f.read()
@@ -36,17 +36,61 @@ def spoken(sec):
     parts = ([f'{m} minute' + ('s' if m != 1 else '')] if m else []) + ([f'{s} second' + ('s' if s != 1 else '')] if s else [])
     return ' '.join(parts)
 def esc(t): return t.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
+VID = {v['id']: v for v in videos}
+def vattrs(v):
+    """What the player needs from a video link. The link itself goes straight to the MP4."""
+    tr = f'assets/video/captions/{v["id"]}.txt'
+    extra = f' data-transcript="{tr}"' if os.path.exists(os.path.join(V2, tr)) else ''
+    return (f'href="{v["src"]}" data-video data-title="{esc(v["title"])}" data-poster="{v["poster"]}" data-duration="{v["duration"]}"{extra} '
+            f'aria-label="Play video: {esc(v["title"])}, {spoken(v["duration"])}"')
+def vimg(v): return f'<span class="thumb"><img src="{v["poster"]}" alt="" width="540" height="960" loading="lazy">{PLAY}</span>'
 def vcard(v):
-    """One row in the video list: a small thumbnail, the title and the running time."""
-    vid = v['id']
-    extra = ''
-    for attr, ext in (('data-captions', 'vtt'), ('data-transcript', 'txt')):
-        rel = f'assets/video/captions/{vid}.{ext}'
-        if os.path.exists(os.path.join(V2, rel)): extra += f' {attr}="{rel}"'
-    return (f'<a class="vcard" href="{v["src"]}" data-video data-title="{esc(v["title"])}" data-group="{esc(v["group"])}" data-blurb="{esc(v["blurb"])}"{extra} '
-            f'aria-label="Play video: {esc(v["title"])}, {spoken(v["duration"])}">'
-            f'<span class="thumb"><img src="{v["poster"]}" alt="" width="540" height="960" loading="lazy">{PLAY}</span>'
-            f'<span class="title">{esc(v["title"])}</span><span class="time">{clock(v["duration"])}</span></a>')
+    """One row in a video list: a small thumbnail, the title and the running time."""
+    return f'<a class="vcard" {vattrs(v)}>{vimg(v)}<span class="title">{esc(v["title"])}</span><span class="time">{clock(v["duration"])}</span></a>'
+def vlist(ids, extra='', attrs=''):
+    return f'<div class="vlist{extra}"{attrs}>\n          ' + '\n          '.join(vcard(VID[i]) for i in ids) + '\n        </div>'
+def watch(*ids):
+    """Videos shown beside the text they explain."""
+    return '<div class="watch">' + ''.join(vcard(VID[i]) for i in ids) + '</div>'
+
+# ---------- the video section at the foot of Eye Education, in four layouts ----------
+GROUPS = [('Eye conditions', 'Conditions'), ('Tests explained', 'Tests'), ('At your exam', 'Your exam')]
+assert sum(1 for v in videos if v['group'] in dict(GROUPS)) == len(videos)
+PICKS = ['07-dilation', '02-one-or-two', '03-twenty-twenty', '04-air-puff', '16-prescription-decoded', '23-macular-degeneration']
+def vgroups(skip=()):
+    out = ''
+    for g, _ in GROUPS:
+        ids = [v['id'] for v in videos if v['group'] == g and v['id'] not in skip]
+        if ids: out += f'      <div class="vgroup">\n        <span class="eyebrow">{g}</span>\n        {vlist(ids)}\n      </div>\n'
+    return out
+def layout_short():
+    rest = len(videos) - len(PICKS)
+    return (f'      {vlist(PICKS)}\n      <details class="vmore">\n        <summary><span class="more">{rest} more videos</span><span class="less">Fewer videos</span>{ARROW}</summary>\n'
+            f'{vgroups(PICKS)}      </details>\n')
+def layout_tabs():
+    tabs = ''.join(f'<button type="button" data-choice="{k}" aria-pressed="{"true" if k == 2 else "false"}">{short}</button>' for k, (g, short) in enumerate(GROUPS))
+    panels = ''.join(f'      {vlist([v["id"] for v in videos if v["group"] == g], "", f""" data-panel="{k}"{"" if k == 2 else " hidden"}""")}\n' for k, (g, short) in enumerate(GROUPS))
+    return f'      <div class="vtabs" data-chooser>\n      <div class="seg" role="group" aria-label="Kind of video">{tabs}</div>\n{panels}      </div>\n'
+def layout_shelf():
+    ids = PICKS + ['01-hot-air-balloon', '09-red-line-scan', '14-amsler-grid', '12-follow-my-finger']
+    cards = ''.join(f'<a class="scard" {vattrs(VID[i])}>{vimg(VID[i])}<span class="title">{esc(VID[i]["title"])}</span><span class="time">{clock(VID[i]["duration"])}</span></a>' for i in ids)
+    return (f'      <div class="shelf" data-shelf>\n        <div class="shelf-nav"><button type="button" data-dir="-1" aria-label="Earlier videos">{ARROW}</button>'
+            f'<button type="button" data-dir="1" aria-label="More videos">{ARROW}</button></div>\n        <div class="shelf-track">{cards}</div>\n      </div>\n')
+def layout_spot():
+    v = VID[PICKS[0]]
+    main = (f'<a class="spot-main" {vattrs(v)}>{vimg(v)}<span class="txt"><span class="title">{esc(v["title"])}</span>'
+            f'<span class="blurb">{esc(v["blurb"])}</span><span class="time">{clock(v["duration"])}</span></span></a>')
+    return f'      <div class="spot">\n        {main}\n        {vlist(PICKS[1:], " one")}\n      </div>\n'
+def vsection(inner, sid=''):
+    return f"""  <section class="section tight surface"{sid}>
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Educational videos</span>
+        <h2 class="h2">One-minute answers.</h2>
+      </div>
+{inner}    </div>
+  </section>
+"""
 
 # ---------- shared edits ----------
 def common(s):
@@ -208,33 +252,33 @@ EDU = [('', '#cataracts', 'Cataracts'), ('', '#glaucoma', 'Glaucoma'), ('', '#la
 s = rep(s, '  <section class="section tight">\n    <div class="container">\n      <article class="topic" id="cataracts">',
         '  <section class="section tight">\n    <div class="container">\n      ' + index(EDU, 'On this page', ' down') + '\n      <article class="topic" id="cataracts">')
 s = rep(s, 'Treatment lowers pressure with drops, laser or surgery, and the vision you have is protected.', 'Treatment lowers pressure with drops, laser or surgery, to help protect the vision you have.')
-groups = ['Eye conditions', 'Tests explained', 'At your exam']
-gh = ''
-for g in groups:
-    vs = [v for v in videos if v['group'] == g]
-    gh += (f'      <div class="vgroup">\n        <span class="eyebrow">{g}</span>\n'
-           f'        <div class="vlist">\n          ' + '\n          '.join(vcard(v) for v in vs) + '\n        </div>\n      </div>\n')
-assert sum(1 for v in videos if v['group'] in groups) == len(videos)
-VIDEOS = f'''    </div>
-  </section>
-
-  <section class="section tight surface" id="educational-videos">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Educational videos</span>
-        <h2 class="h2">One-minute answers.</h2>
-      </div>
-{gh}    </div>
-  </section>
-
-  <section class="section tight">
-    <div class="container">
-'''
+# a video or two beside the topic it explains
+for tid, ids in (('cataracts', ('19-cataract', '18-measuring-for-cataract-surgery')), ('glaucoma', ('20-glaucoma', '08-clicker-test')),
+                 ('laser-refractive', ('17-corneal-map',)), ('floaters', ('21-floaters', '22-flashes-curtain'))):
+    s, n = re.subn(rf'(<article class="topic" id="{tid}">\s*<div class="meta"><h2 class="h2">[^<]*</h2>)(</div>)', lambda m: m.group(1) + watch(*ids) + m.group(2), s)
+    if n != 1: raise SystemExit('education video: ' + tid)
+VIDEOS = '    </div>\n  </section>\n\n' + vsection(layout_short(), ' id="educational-videos"') + '\n  <section class="section tight">\n    <div class="container">\n'
 i = s.index('      <article class="topic" id="videos">')
 s = s[:i].rstrip() + '\n' + VIDEOS + s[i:]
 s = rep(s, 'A laser can reshape it so light focuses correctly without glasses.', 'A laser can reshape it so light focuses more accurately, reducing your dependence on glasses and contact lenses.')
 s = rep(s, 'but it is the better choice for thinner corneas and some active lifestyles.', 'but it is often the better choice for thinner corneas and some active lifestyles.')
 write(os.path.join(V2, 'eye-education.html'), s)
+
+# video-options.html: the four layouts for that section, one under another, for the owner to choose from
+a, b = s.index('<main id="main">'), s.index('</main>')
+OPTS = [('Short list', 'Six picks in a tidy list. One line opens the rest. This is what the Eye Education page shows now.', layout_short()),
+        ('Tabs', 'Every video, one group at a time.', layout_tabs()),
+        ('Sliding row', 'Ten picks with larger pictures. The arrows, or a swipe, move the row.', layout_shelf()),
+        ('Featured video', 'One video with its description, and five more beside it.', layout_spot())]
+body = ('\n  <section class="page-head">\n    <div class="bg"><img src="assets/img/exam-closeup.jpg" alt="" style="object-position: 50% 35%"></div>\n    <div class="container">\n      <span class="eyebrow">Preview only</span>\n'
+        '      <h1 class="h1" style="margin-top: 16px">Four ways to show the videos.</h1>\n'
+        '      <p class="lead">Each one is a working version of the video section at the foot of the Eye Education page.</p>\n    </div>\n  </section>\n')
+for k, (name, note, inner) in enumerate(OPTS, 1):
+    body += (f'\n  <section class="section tight" style="padding-block: 0">\n    <div class="container opt-intro">\n      <h2 class="h3">Option {k}: {name}</h2>\n'
+             f'      <p>{note}</p>\n    </div>\n  </section>\n' + vsection(inner))
+o = s[:a] + '<main id="main">' + body + s[b:]
+o = rep(o, '<title>Eye Education | Eye Site Sacramento</title>', '<title>Video section options | Eye Site Sacramento</title>')
+write(os.path.join(V2, 'video-options.html'), o)
 
 # =====================================================================
 # locations.html: as approved, with a shorter request section
@@ -265,5 +309,10 @@ s = common(read(os.path.join(V1, 'specialties.html')))
 body = read(os.path.join(SCRATCH, 'specialties-main.html')).replace('{{ARROW}}', ARROW).replace('{{FOCUS}}', read(os.path.join(SCRATCH, 'focus-eye.partial.html')).strip())
 a, b = s.index('<main id="main">'), s.index('</main>') + len('</main>')
 s = s[:a] + body.strip() + s[b:]
+for sid, vid in (('cataract', '19-cataract'), ('glaucoma', '20-glaucoma'), ('macular', '23-macular-degeneration'), ('vision', '07-dilation')):
+    a = s.index(f'<article class="specialty" id="{sid}">')
+    a = s.index('<div class="spec-body prose">', a)
+    b = s.index('\n        </div>', a)
+    s = s[:b] + '\n          ' + watch(vid) + s[b:]
 write(os.path.join(V2, 'specialties.html'), s)
 print('built', len(videos), 'videos')

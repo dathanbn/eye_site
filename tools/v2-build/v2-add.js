@@ -132,89 +132,171 @@
   });
 })();
 
-/* ---------- V2: video library pop-up player ----------
-   Each poster is a plain link to its MP4, so it works without this script. With it, a click opens a
-   dialog; the video file is only requested then, and is released again when the dialog closes. */
+/* ---------- V2: video pop-up player ----------
+   Each video link is a plain link to its MP4, so it works without this script. With it, a click opens a
+   dialog that holds only the video and its controls: a seek bar, back and forward ten seconds, sound
+   and the transcript. The file is requested when the dialog opens and released when it closes. */
 (function () {
-  var cards = document.querySelectorAll('a.vcard[data-video]');
+  var cards = document.querySelectorAll('a[data-video]');
   if (!cards.length || !window.HTMLDialogElement) return;
-  var dlg = null, openedFrom = null, video, titleEl, groupEl, blurbEl, transcript, transcriptBody, loadedFor = '';
+  var dlg = null, openedFrom = null, video, stage, seek, nowEl, totalEl, playBtn, muteBtn, trBtn, trPanel, trBody;
+  var loadedFor = '', trUrl = '', raf = 0, scrubbing = false;
+  var S = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">';
+  var TEN = '<text x="12" y="15.4" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="7.5" font-weight="600" fill="currentColor" stroke="none">10</text></svg>';
+  var I = {
+    play: '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
+    pause: '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1"/></svg>',
+    back: S + '<path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>' + TEN,
+    fwd: S + '<path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>' + TEN,
+    sound: S + '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+    muted: S + '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>',
+    text: S + '<path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+    close: S + '<path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+
+  function clock(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+  function length() { return isFinite(video.duration) && video.duration ? video.duration : parseFloat(seek.max) || 0; }
+  function paint() {
+    var d = length(), t = scrubbing ? parseFloat(seek.value) : video.currentTime;
+    if (!scrubbing) seek.value = t;
+    seek.style.setProperty('--p', (d ? Math.min(100, (t / d) * 100) : 0) + '%');
+    nowEl.textContent = clock(t);
+    seek.setAttribute('aria-valuetext', clock(t) + ' of ' + clock(d));
+  }
+  function loop() { paint(); raf = video.paused ? 0 : requestAnimationFrame(loop); }
+  function state() {
+    var p = video.paused;
+    playBtn.innerHTML = p ? I.play : I.pause;
+    playBtn.setAttribute('aria-label', p ? 'Play' : 'Pause');
+    stage.classList.toggle('is-paused', p);
+    if (!p && !raf) raf = requestAnimationFrame(loop);
+    paint();
+  }
+  function toggle() {
+    if (video.paused) { var r = video.play(); if (r && r.catch) r.catch(function () {}); }
+    else video.pause();
+  }
+  function skip(s) {
+    var d = length();
+    video.currentTime = Math.min(Math.max(0, video.currentTime + s), d ? Math.max(0, d - 0.1) : 0);
+    paint();
+  }
+  function setMuted(m) {
+    video.muted = m;
+    muteBtn.innerHTML = m ? I.muted : I.sound;
+    muteBtn.setAttribute('aria-label', m ? 'Turn sound on' : 'Turn sound off');
+  }
+  function setTranscript(on) {
+    trPanel.hidden = !on;
+    trBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    stage.classList.toggle('has-text', on);
+    if (!on) return;
+    trPanel.focus();
+    if (!trUrl || loadedFor === trUrl) return;
+    loadedFor = trUrl;
+    trBody.textContent = 'Loading…';
+    fetch(trUrl).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (text) {
+      trBody.textContent = '';
+      text.split(/\n\s*\n/).forEach(function (para) {
+        if (!para.trim()) return;
+        var p = document.createElement('p'); p.textContent = para.trim().replace(/\s+/g, ' '); trBody.appendChild(p);
+      });
+    }).catch(function () { loadedFor = ''; trBody.textContent = 'The transcript could not be loaded.'; });
+  }
 
   function build() {
     dlg = document.createElement('dialog');
     dlg.className = 'vmodal';
-    dlg.setAttribute('aria-labelledby', 'vmodal-title');
     dlg.innerHTML =
       '<div class="vmodal-box">' +
-        '<button class="vmodal-close" type="button" aria-label="Close video"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-        '<div class="vmodal-player"><video controls playsinline preload="metadata"></video></div>' +
-        '<div class="vmodal-side">' +
-          '<span class="eyebrow"></span>' +
-          '<h2 class="h3" id="vmodal-title" tabindex="-1"></h2>' +
-          '<p class="blurb"></p>' +
-          '<details class="vmodal-transcript"><summary>Read the transcript</summary><div></div></details>' +
-          '<p class="caption">For general education. It is not medical advice and does not replace an exam.</p>' +
-          '<a class="btn btn-primary" href="locations.html#appointment">Schedule Appointment</a>' +
+        '<button class="vmodal-close" type="button" aria-label="Close video">' + I.close + '</button>' +
+        '<div class="vp-stage is-paused">' +
+          '<video playsinline preload="metadata"></video>' +
+          '<span class="vp-big" aria-hidden="true">' + I.play + '</span>' +
+          '<div class="vp-text" id="vp-text" role="region" aria-label="Transcript" tabindex="0" hidden><div></div></div>' +
+        '</div>' +
+        '<div class="vp-bar">' +
+          '<div class="vp-seekrow"><span class="vp-time" data-now>0:00</span>' +
+            '<input class="vp-seek" type="range" min="0" max="100" step="any" value="0" aria-label="Seek">' +
+            '<span class="vp-time" data-total>0:00</span></div>' +
+          '<div class="vp-buttons">' +
+            '<button class="vp-btn" type="button" data-act="text" aria-label="Transcript" title="Transcript" aria-expanded="false" aria-controls="vp-text">' + I.text + '</button>' +
+            '<span class="vp-main">' +
+              '<button class="vp-btn" type="button" data-act="back" aria-label="Back 10 seconds" title="Back 10 seconds">' + I.back + '</button>' +
+              '<button class="vp-btn vp-play" type="button" data-act="play" aria-label="Play">' + I.play + '</button>' +
+              '<button class="vp-btn" type="button" data-act="fwd" aria-label="Forward 10 seconds" title="Forward 10 seconds">' + I.fwd + '</button>' +
+            '</span>' +
+            '<button class="vp-btn" type="button" data-act="mute" aria-label="Turn sound off">' + I.sound + '</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(dlg);
     video = dlg.querySelector('video');
-    groupEl = dlg.querySelector('.eyebrow');
-    titleEl = dlg.querySelector('#vmodal-title');
-    blurbEl = dlg.querySelector('.blurb');
-    transcript = dlg.querySelector('.vmodal-transcript');
-    transcriptBody = transcript.querySelector('div');
+    stage = dlg.querySelector('.vp-stage');
+    seek = dlg.querySelector('.vp-seek');
+    nowEl = dlg.querySelector('[data-now]');
+    totalEl = dlg.querySelector('[data-total]');
+    playBtn = dlg.querySelector('[data-act="play"]');
+    muteBtn = dlg.querySelector('[data-act="mute"]');
+    trBtn = dlg.querySelector('[data-act="text"]');
+    trPanel = dlg.querySelector('.vp-text');
+    trBody = trPanel.querySelector('div');
+
     dlg.querySelector('.vmodal-close').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    playBtn.addEventListener('click', toggle);
+    dlg.querySelector('[data-act="back"]').addEventListener('click', function () { skip(-10); });
+    dlg.querySelector('[data-act="fwd"]').addEventListener('click', function () { skip(10); });
+    muteBtn.addEventListener('click', function () { setMuted(!video.muted); });
+    trBtn.addEventListener('click', function () { setTranscript(trPanel.hidden); });
+    stage.addEventListener('click', function (e) { if (!trPanel.contains(e.target)) toggle(); });
+
+    seek.addEventListener('input', function () { scrubbing = true; video.currentTime = parseFloat(seek.value) || 0; paint(); });
+    seek.addEventListener('change', function () { scrubbing = false; paint(); });
+    ['play', 'pause', 'ended'].forEach(function (n) { video.addEventListener(n, state); });
+    ['timeupdate', 'seeked'].forEach(function (n) { video.addEventListener(n, paint); });
+    ['loadedmetadata', 'durationchange'].forEach(function (n) {
+      video.addEventListener(n, function () {
+        if (!isFinite(video.duration) || !video.duration) return;
+        seek.max = video.duration; totalEl.textContent = clock(video.duration); paint();
+      });
+    });
+    dlg.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var k = e.key, inText = trPanel.contains(e.target), onButton = e.target.closest && e.target.closest('button');
+      if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); skip(k === 'ArrowLeft' ? -10 : 10); }
+      else if ((k === ' ' || k === 'k') && !onButton && !inText) { e.preventDefault(); toggle(); }
+      else if (k === 'm') setMuted(!video.muted);
+    });
     dlg.addEventListener('close', function () {
       video.pause();
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
       video.removeAttribute('src');
-      while (video.firstChild) video.removeChild(video.firstChild);
       video.load();
       document.documentElement.classList.remove('is-modal-open');
-      // Safari does not focus a link on click, so hand focus back to the poster ourselves.
+      // Safari does not focus a link on click, so hand focus back to the link ourselves.
       if (openedFrom && openedFrom.focus) openedFrom.focus();
-    });
-    transcript.addEventListener('toggle', function () {
-      var url = transcript.getAttribute('data-src');
-      if (!transcript.open || !url || loadedFor === url) return;
-      loadedFor = url;
-      transcriptBody.textContent = 'Loading…';
-      fetch(url).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (text) {
-        transcriptBody.textContent = '';
-        text.split(/\n\s*\n/).forEach(function (para) {
-          if (!para.trim()) return;
-          var p = document.createElement('p'); p.textContent = para.trim().replace(/\s+/g, ' '); transcriptBody.appendChild(p);
-        });
-      }).catch(function () { loadedFor = ''; transcriptBody.textContent = 'The transcript could not be loaded.'; });
     });
   }
 
   function open(card) {
     if (!dlg) build();
     openedFrom = card;
-    groupEl.textContent = card.getAttribute('data-group') || 'Eye education';
-    titleEl.textContent = card.getAttribute('data-title') || '';
-    blurbEl.textContent = card.getAttribute('data-blurb') || '';
-    transcript.open = false; loadedFor = ''; transcriptBody.textContent = '';
-    var t = card.getAttribute('data-transcript');
-    transcript.hidden = !t;
-    if (t) transcript.setAttribute('data-src', t);
-    var poster = card.querySelector('img');
-    if (poster) video.poster = poster.currentSrc || poster.src;
-    // The videos carry their own on-screen captions, so this track is offered in the player's menu, not switched on.
-    var cap = card.getAttribute('data-captions');
-    if (cap) {
-      var track = document.createElement('track');
-      track.kind = 'captions'; track.srclang = 'en'; track.label = 'English'; track.src = cap;
-      video.appendChild(track);
-    }
+    dlg.setAttribute('aria-label', 'Video: ' + (card.getAttribute('data-title') || ''));
+    trUrl = card.getAttribute('data-transcript') || ''; loadedFor = ''; trBody.textContent = '';
+    trBtn.hidden = !trUrl;
+    trPanel.hidden = true; trBtn.setAttribute('aria-expanded', 'false'); stage.classList.remove('has-text');
+    video.poster = card.getAttribute('data-poster') || '';
+    var d = parseFloat(card.getAttribute('data-duration')) || 0;
+    scrubbing = false;
+    seek.max = d || 100; seek.value = 0; totalEl.textContent = clock(d);
     video.src = card.getAttribute('href');
+    setMuted(video.muted);
     document.documentElement.classList.add('is-modal-open');
     dlg.showModal();
-    titleEl.focus();
-    var playing = video.play();
-    if (playing && playing.catch) playing.catch(function () {});
+    playBtn.focus();
+    state();
+    toggle();
   }
 
   cards.forEach(function (card) {
@@ -224,5 +306,24 @@
       e.preventDefault();
       open(card);
     });
+  });
+
+  // A row of videos that slides sideways, with arrow buttons.
+  document.querySelectorAll('[data-shelf]').forEach(function (shelf) {
+    var track = shelf.querySelector('.shelf-track'), btns = shelf.querySelectorAll('button[data-dir]');
+    if (!track) return;
+    function sync() {
+      var max = track.scrollWidth - track.clientWidth - 6;
+      btns.forEach(function (b) { b.setAttribute('aria-disabled', (b.getAttribute('data-dir') === '-1' ? track.scrollLeft <= 6 : track.scrollLeft >= max) ? 'true' : 'false'); });
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        track.scrollBy({ left: parseInt(b.getAttribute('data-dir'), 10) * track.clientWidth * 0.8, behavior: smooth ? 'smooth' : 'auto' });
+      });
+    });
+    track.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
   });
 })();
