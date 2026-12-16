@@ -5,7 +5,7 @@ import json, os, re, sys
 
 ROOT, SCRATCH = sys.argv[1], sys.argv[2]
 V1, V2 = os.path.join(ROOT, 'site'), os.path.join(ROOT, 'site-v2')
-VER = '53'
+VER = '54'
 
 def read(p):
     with open(p, encoding='utf-8') as f: return f.read()
@@ -239,12 +239,17 @@ s = common(read(os.path.join(V1, 'eye-education.html')))
 s, n = re.subn(r'(<div class="meta">)<span class="eyebrow">[^<]*</span>', r'\1', s)
 if n != 6: raise SystemExit('education labels')
 EDU = [('', '#cataracts', 'Cataracts'), ('', '#glaucoma', 'Glaucoma'), ('', '#laser-refractive', 'Laser refractive surgery'), ('', '#dry-eyes', 'Dry eyes'),
-       ('', '#floaters', 'Floaters'), ('', '#educational-videos', 'Educational videos'), ('', '#videos', 'Procedure videos')]
+       ('', '#floaters', 'Floaters'), ('', '#videos', 'Procedure videos')]
+# the videos are the highlight of this page, so they lead the directory as a band of their own
+FEATURE = ('<a class="vfeature" href="#educational-videos"><span class="thumbs">'
+           + ''.join(f'<img src="{VID[i]["poster"]}" alt="" width="540" height="960">' for i in ('19-cataract', '07-dilation', '02-one-or-two'))
+           + f'</span><span class="txt"><span class="t">Educational videos</span><span class="s">{len(videos)} one-minute answers</span></span>'
+           + f'<span class="go">{ARROW}</span></a>')
 s = rep(s, '  <section class="section tight">\n    <div class="container">\n      <article class="topic" id="cataracts">',
-        '  <section class="section tight">\n    <div class="container">\n      ' + index(EDU, 'On this page', ' down') + '\n      <article class="topic" id="cataracts">')
+        '  <section class="section tight">\n    <div class="container">\n      ' + FEATURE + '\n      ' + index(EDU, 'On this page', ' down') + '\n      <article class="topic" id="cataracts">')
 s = rep(s, 'Treatment lowers pressure with drops, laser or surgery, and the vision you have is protected.', 'Treatment lowers pressure with drops, laser or surgery, to help protect the vision you have.')
 # a video or two beside the topic it explains
-for tid, ids in (('cataracts', ('19-cataract', '18-measuring-for-cataract-surgery')), ('glaucoma', ('20-glaucoma', '08-clicker-test')),
+for tid, ids in (('cataracts', ('19-cataract', '18-measuring-for-cataract-surgery')), ('glaucoma', ('20-glaucoma',)),
                  ('laser-refractive', ('17-corneal-map',)), ('floaters', ('21-floaters', '22-flashes-curtain'))):
     s, n = re.subn(rf'(<article class="topic" id="{tid}">\s*<div class="meta"><h2 class="h2">[^<]*</h2>)(</div>)', lambda m: m.group(1) + watch(*ids) + m.group(2), s)
     if n != 1: raise SystemExit('education video: ' + tid)
