@@ -5,7 +5,7 @@ import json, os, re, sys
 
 ROOT, SCRATCH = sys.argv[1], sys.argv[2]
 V1, V2 = os.path.join(ROOT, 'site'), os.path.join(ROOT, 'site-v2')
-VER = '55'
+VER = '56'
 
 def read(p):
     with open(p, encoding='utf-8') as f: return f.read()
@@ -241,7 +241,8 @@ if n != 6: raise SystemExit('education labels')
 EDU = [('', '#cataracts', 'Cataracts'), ('', '#glaucoma', 'Glaucoma'), ('', '#laser-refractive', 'Laser refractive surgery'), ('', '#dry-eyes', 'Dry eyes'),
        ('', '#floaters', 'Floaters'), ('', '#growths', 'Styes and growths'), ('', '#pink-eye', 'Pink eye'), ('', '#videos', 'Procedure videos')]
 # a quiet row under the directory that leads to the videos
-FEATURE = (f'<a class="vfeature" href="#educational-videos"><span class="play">{PLAY}</span>'
+FEATURE = ('<a class="vfeature" href="#educational-videos"><span class="thumbs">'
+           + ''.join(f'<img src="{VID[i]["poster"]}" alt="" width="540" height="960">' for i in ('19-cataract', '07-dilation', '02-one-or-two')) + '</span>'
            f'<span class="txt"><span class="t">Educational videos</span><span class="s">One-minute answers</span></span>{ARROW}</a>')
 # two more topics, so the directory fills its grid. Written for V2 and not yet read by a doctor.
 TOPICS = """      <article class="topic" id="growths">
