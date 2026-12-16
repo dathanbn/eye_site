@@ -1,5 +1,6 @@
 """Draws the V2 eye artwork in code.
-  tech-eye.partial.html          inline SVG for the homepage technology panel (three switchable overlays)
+  tech-eye.partial.html          inline SVG for the homepage technology panel (one scene per technology)
+  site-v2/assets/img/v2/eye-diabetic.svg, eye-dry.svg, eye-exam.svg   pictures for the Specialties page
   site-v2/assets/img/v2/eye-lasik.svg      an eye with a corneal map over it (LASIK and PRK)
   site-v2/assets/img/v2/lens-implant.svg   a lens implant (premium cataract surgery)
 Usage: python -I make_eye_art.py <project root>"""
@@ -117,15 +118,83 @@ def ov_scan(uid):
         p.append(f'<path d="M188 {y}C240 {y} 262 {y} 280 {y + dip * 0.5}C290 {y + dip} 310 {y + dip} 320 {y + dip * 0.5}C338 {y} 360 {y} 412 {y}" fill="none" stroke="{col}" stroke-opacity="{op}" stroke-width="{w}" stroke-linecap="round"/>')
     return '\n'.join(p)
 
-# ---------- the interactive eye for the homepage ----------
+# ---------- anatomical cross-section, drawn in millimetres ----------
+# Horizontal section, cornea on the left. Globe centre is (0, 0); outer scleral radius 11.5,
+# corneal radius 7.8 (apex at -12.54), axial length about 24. Lens poles at -9.0 and -5.0,
+# equator +/-4.75. The optic nerve leaves 16 degrees to the nasal side of the fovea.
+def marc(r, a0, a1):
+    x0, y0 = pol(0, 0, r, a0); x1, y1 = pol(0, 0, r, a1)
+    return f'M{x0:.2f} {y0:.2f}A{r} {r} 0 {1 if abs(a1 - a0) > 180 else 0} 1 {x1:.2f} {y1:.2f}'
+
+def xsec(uid, lens='natural', rays=(), nerve=True):
+    """lens: natural, cataract, iol or none. rays: list of (y at the cornea, opacity)."""
+    o = []
+    o.append(f'<circle r="10.6" fill="{SKY}" fill-opacity="0.07"/>')
+    # sclera
+    o.append(f'<path d="M-9.9 -5.85A11.5 11.5 0 1 1 -9.9 5.85L-9 5.5A10.6 10.6 0 1 0 -9 -5.5Z" fill="#e9f2fa" fill-opacity="0.2" stroke="{MIST}" stroke-width="0.1" stroke-linejoin="round"/>')
+    # choroid and retina, open at the optic disc
+    for r, col, w, op in ((10.44, '#2f7fbe', 0.24, 0.95), (10.14, '#cfe3f5', 0.3, 0.95)):
+        o.append(f'<path d="{marc(r, -108, 11.6)}{marc(r, 20.4, 108)}" fill="none" stroke="{col}" stroke-opacity="{op}" stroke-width="{w}" stroke-linecap="round"/>')
+    # fovea: a shallow pit in the retina on the visual axis
+    o.append(f'<path d="M10.28 -0.5Q10.02 0 10.28 0.5" fill="none" stroke="{DEEP}" stroke-width="0.2" stroke-linecap="round"/>')
+    if nerve:
+        o.append(f'<g transform="rotate(16)"><path d="M10.2 -0.8L10.9 -1.5L15.6 -1.7L15.6 1.7L10.9 1.5L10.2 0.8Q10.6 0 10.2 -0.8Z" fill="#e9f2fa" fill-opacity="0.22" stroke="{MIST}" stroke-width="0.1" stroke-linejoin="round"/>'
+                 f'<path d="M10.9 -0.75L15.6 -0.85M10.9 0L15.6 0M10.9 0.75L15.6 0.85" stroke="{MIST}" stroke-opacity="0.55" stroke-width="0.06"/></g>')
+    # ciliary body, zonules and iris, top then mirrored
+    half = (f'<path d="M-9 -5.5L-8.15 -5.3Q-7.35 -5.55 -7 -6.6L-6.3 -8.52A10.6 10.6 0 0 0 -9 -5.5Z" fill="#2f7fbe" fill-opacity="0.85" stroke="{MIST}" stroke-opacity="0.6" stroke-width="0.06" stroke-linejoin="round"/>'
+            f'<path d="M-8.05 -5.32L-7.9 -4.62M-7.75 -5.42L-7.45 -4.76M-7.4 -5.62L-7.05 -4.62" stroke="{MIST}" stroke-opacity="0.75" stroke-width="0.05"/>'
+            f'<path d="M-9.05 -5.45L-9.36 -1.92Q-9.2 -1.62 -8.86 -1.76L-8.6 -5.2Z" fill="url(#{uid}irisx)" stroke="{DEEP}" stroke-opacity="0.4" stroke-width="0.05" stroke-linejoin="round"/>')
+    o.append(half + f'<g transform="scale(1 -1)">{half}</g>')
+    LENS = 'M-7.4 -4.75A7.85 7.85 0 0 0 -7.4 4.75A5.9 5.9 0 0 0 -7.4 -4.75Z'
+    if lens == 'natural':
+        o.append(f'<path d="{LENS}" fill="url(#{uid}optic)" stroke="#fff" stroke-opacity="0.9" stroke-width="0.09"/>')
+    elif lens == 'cataract':
+        o.append(f'<path d="{LENS}" fill="url(#{uid}cloud)" stroke="#fff" stroke-opacity="0.9" stroke-width="0.09"/>')
+    elif lens == 'iol':
+        # the empty capsular bag, then the implant held in it by two fine arms
+        o.append(f'<path d="{LENS}" fill="none" stroke="{MIST}" stroke-opacity="0.6" stroke-width="0.06" stroke-dasharray="0.3 0.3"/>')
+        o.append(f'<path d="M-7.42 -2.95Q-7.75 -4 -7.5 -4.68M-7.42 2.95Q-7.05 4 -7.3 4.68" fill="none" stroke="#fff" stroke-width="0.11" stroke-linecap="round"/>')
+        o.append(f'<path d="M-7.4 -3A10.2 10.2 0 0 0 -7.4 3A10.2 10.2 0 0 0 -7.4 -3Z" fill="url(#{uid}optic)" stroke="#fff" stroke-width="0.11" filter="url(#{uid}glowx)"/>')
+    # cornea last, so its edge reads over the iris root
+    o.append(f'<path d="M-9.9 -5.85A7.8 7.8 0 0 0 -9.9 5.85L-9 5.5A6.5 6.5 0 0 1 -9 -5.5Z" fill="{SKY}" fill-opacity="0.34" stroke="#fff" stroke-opacity="0.95" stroke-width="0.1" stroke-linejoin="round"/>')
+    for y, op in rays:
+        xc = -4.74 - math.sqrt(7.8 ** 2 - y ** 2)
+        o.append(f'<path d="M-30 {y}L{xc:.2f} {y}L-7.4 {y * 0.7:.2f}L10 0" fill="none" stroke="#fff" stroke-opacity="{op}" stroke-width="0.07"/>')
+    return '\n'.join(o)
+
+def xdefs(uid):
+    return (f'<linearGradient id="{uid}irisx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{SKY}"/><stop offset="1" stop-color="{BLUE}"/></linearGradient>'
+            f'<radialGradient id="{uid}cloud" cx="45%" cy="50%" r="60%"><stop offset="0" stop-color="#f3ead2" stop-opacity="0.95"/><stop offset="0.7" stop-color="#d9d3c0" stop-opacity="0.8"/><stop offset="1" stop-color="{MIST}" stop-opacity="0.55"/></radialGradient>'
+            f'<filter id="{uid}glowx" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="0.25" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>')
+
+def oct_layers(x0, x1, y, h, dip=1.0):
+    """A cross-section of the retina as an OCT scan shows it: bright and dark bands with the foveal pit."""
+    xm, w = (x0 + x1) / 2, x1 - x0
+    bands = (('#fff', 0.95, 0.03), (SKY, 0.95, 0.11), (MIST, 0.55, 0.05), (SKY, 0.5, 0.12), (MIST, 0.4, 0.04), ('#fff', 0.85, 0.035), ('#fff', 0.95, 0.07))
+    offs = (0.0, 0.1, 0.27, 0.42, 0.62, 0.78, 0.9)
+    pit = (1.0, 0.95, 0.75, 0.5, 0.2, 0.0, 0.0)
+    o = []
+    for (col, op, sw), off, pk in zip(bands, offs, pit):
+        yy = y + off * h
+        d = h * 0.32 * pk * dip
+        o.append(f'<path d="M{f(x0)} {f(yy)}C{f(xm - w * 0.2)} {f(yy)} {f(xm - w * 0.1)} {f(yy)} {f(xm - w * 0.05)} {f(yy + d * 0.55)}C{f(xm - w * 0.02)} {f(yy + d)} {f(xm + w * 0.02)} {f(yy + d)} {f(xm + w * 0.05)} {f(yy + d * 0.55)}C{f(xm + w * 0.1)} {f(yy)} {f(xm + w * 0.2)} {f(yy)} {f(x1)} {f(yy)}" fill="none" stroke="{col}" stroke-opacity="{op}" stroke-width="{f(max(1.2, sw * h))}" stroke-linecap="round"/>')
+    return '\n'.join(o)
+
+# ---------- the homepage technology panel: one picture per technology ----------
 uid = 'te-'
-inline = f'''<svg class="tech-eye-svg" viewBox="0 0 600 600" role="img" aria-label="An eye with a lens implant in place" focusable="false">
-{defs(uid)}
-{hud()}
-{base_eye(uid)}
-<g class="ov ov-lens">{implant(uid, 300, 300, 64, 58)}</g>
-<g class="ov ov-laser">{ov_laser(uid)}</g>
-<g class="ov ov-scan">{ov_scan(uid)}</g>
+S = 17.5
+scan = (f'<g transform="translate(318 236) scale({S})">{xsec(uid, rays=())}'
+        f'<path d="M-30 0L10 0" stroke="{SKY}" stroke-opacity="0.45" stroke-width="0.5" stroke-linecap="round"/><path d="M-30 0L10 0" stroke="#fff" stroke-width="0.14" stroke-linecap="round"/>'
+        f'<circle cx="10" r="1.5" fill="none" stroke="#fff" stroke-width="0.1"/></g>'
+        f'<path d="M474 262L196 452M519 236L404 452" stroke="{MIST}" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 5" fill="none"/>'
+        f'<rect x="150" y="452" width="300" height="118" rx="8" fill="{DEEP}" fill-opacity="0.9" stroke="{MIST}" stroke-opacity="0.55"/>'
+        f'{oct_layers(166, 434, 474, 78)}')
+rays = ''.join(f'<path d="M0 {300 + d}L300 {300 + d * 0.5}L600 {300 - d * 0.12}" stroke="{SKY}" stroke-opacity="0.16" stroke-width="1" fill="none"/>' for d in (-120, -80, -40, 0, 40, 80, 120))
+inline = f'''<svg class="tech-eye-svg" viewBox="0 0 600 600" role="img" aria-label="A lens implant: a clear round lens with fine rings and two curved support arms" focusable="false">
+{defs(uid)}<defs>{xdefs(uid)}</defs>
+<g class="scene scene-lens">{rays}{hud()}<g transform="rotate(-18 300 300)">{implant(uid, 300, 300, 132, 92, rings=14)}</g></g>
+<g class="scene scene-laser">{hud()}{base_eye(uid)}{ov_laser(uid)}</g>
+<g class="scene scene-scan">{scan}</g>
 </svg>'''
 with open(os.path.join(HERE, 'tech-eye.partial.html'), 'w', encoding='utf-8', newline='\n') as fh: fh.write(inline)
 
@@ -164,4 +233,66 @@ lens = (f'{defs(uid)}{rays}<path d="{"".join(ring)}" stroke="{MIST}" stroke-opac
         f'<path d="{arc(cx, cy, 230, -50, -20)}{arc(cx, cy, 230, 130, 160)}" stroke="{SKY}" stroke-opacity="0.7" stroke-width="2" fill="none" stroke-linecap="round"/>'
         f'<g transform="rotate(-18 {cx} {cy})">{implant(uid, cx, cy, 128, 96, rings=14)}</g>')
 with open(os.path.join(OUT, 'lens-implant.svg'), 'w', encoding='utf-8', newline='\n') as fh: fh.write(page(920, 500, lens, uid))
+
+# ---------- Diabetic eye care: the retina as the doctor sees it ----------
+uid = 'dr-'
+cx, cy, R = 460, 250, 196
+dx, dy = cx + 92, cy            # optic disc, to the nasal side of the macula
+def vessel(pts, w, op=0.85, col='#dcebf8'):
+    return f'<path d="{pts}" fill="none" stroke="{col}" stroke-opacity="{op}" stroke-width="{w}" stroke-linecap="round"/>'
+v = []
+for sgn in (-1, 1):
+    Y = lambda t: cy + sgn * t
+    v.append(vessel(f'M{dx} {Y(6)}C{dx - 20} {Y(70)} {cx - 20} {Y(150)} {cx - 172} {Y(86)}', 4.2))
+    v.append(vessel(f'M{dx - 2} {Y(10)}C{dx - 6} {Y(58)} {cx + 20} {Y(120)} {cx - 96} {Y(128)}', 2.6, 0.7))
+    v.append(vessel(f'M{cx + 16} {Y(112)}C{cx - 10} {Y(86)} {cx - 36} {Y(74)} {cx - 62} {Y(52)}', 1.8, 0.6))
+    v.append(vessel(f'M{cx - 70} {Y(124)}C{cx - 96} {Y(104)} {cx - 122} {Y(100)} {cx - 150} {Y(66)}', 1.6, 0.55))
+    v.append(vessel(f'M{cx + 40} {Y(88)}C{cx + 30} {Y(120)} {cx + 34} {Y(150)} {cx + 14} {Y(180)}', 1.8, 0.6))
+    v.append(vessel(f'M{dx + 6} {Y(8)}C{dx + 34} {Y(44)} {dx + 62} {Y(66)} {dx + 86} {Y(112)}', 3, 0.8))
+    v.append(vessel(f'M{dx + 40} {Y(52)}C{dx + 60} {Y(50)} {dx + 78} {Y(40)} {dx + 96} {Y(30)}', 1.6, 0.55))
+    v.append(vessel(f'M{dx + 8} {Y(2)}C{dx + 40} {Y(10)} {dx + 70} {Y(6)} {dx + 100} {Y(12)}', 1.6, 0.5))
+rnd = random.Random(11)
+spots = []
+for (px, py) in ((cx - 62, cy - 58), (cx - 118, cy + 12), (cx - 30, cy + 78), (cx + 8, cy - 92), (cx - 96, cy - 96), (cx + 30, cy + 44), (cx - 150, cy - 30)):
+    spots.append(f'<circle cx="{px}" cy="{py}" r="{rnd.choice((4, 5, 6.5))}" fill="#f6c04e" fill-opacity="0.95"/>')
+ring = ''.join(f'M{f(pol(cx, cy, 214 if i % 9 else 210, i * 4)[0])} {f(pol(cx, cy, 214 if i % 9 else 210, i * 4)[1])}L{f(pol(cx, cy, 222, i * 4)[0])} {f(pol(cx, cy, 222, i * 4)[1])}' for i in range(90))
+fundus = (f'<defs><radialGradient id="{uid}f" cx="42%" cy="50%" r="62%"><stop offset="0" stop-color="#0a3a66"/><stop offset="0.18" stop-color="#1c5d98"/><stop offset="0.7" stop-color="#17528a"/><stop offset="1" stop-color="#0c3460"/></radialGradient>'
+          f'<radialGradient id="{uid}d" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset="0.55" stop-color="#e9f2fa"/><stop offset="1" stop-color="{MIST}"/></radialGradient>'
+          f'<clipPath id="{uid}c"><circle cx="{cx}" cy="{cy}" r="{R}"/></clipPath></defs>'
+          f'<path d="{ring}" stroke="{MIST}" stroke-opacity="0.4" stroke-width="1.1" fill="none"/>'
+          f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="url(#{uid}f)"/>'
+          f'<g clip-path="url(#{uid}c)">{"".join(v)}{"".join(spots)}</g>'
+          f'<circle cx="{dx}" cy="{dy}" r="25" fill="url(#{uid}d)"/><circle cx="{dx}" cy="{dy}" r="9" fill="#fff"/>'
+          f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="1.6"/>')
+with open(os.path.join(OUT, 'eye-diabetic.svg'), 'w', encoding='utf-8', newline='\n') as fh: fh.write(page(920, 500, fundus, uid))
+
+# ---------- Dry eye: a tear film that has broken into patches ----------
+uid = 'de-'
+patches = ('M236 262C250 236 292 230 318 246C340 260 330 292 304 298C276 304 226 292 236 262Z',
+           'M330 318C352 306 386 314 392 338C396 358 366 372 344 362C326 354 314 330 330 318Z',
+           'M226 334C244 324 270 332 272 350C274 366 250 374 234 366C220 358 214 342 226 334Z',
+           'M352 236C366 228 388 236 388 252C388 266 368 272 356 264C346 258 342 242 352 236Z')
+drop = lambda x, y, k: f'<path d="M{x} {y - 34 * k}C{x + 20 * k} {y - 6 * k} {x + 20 * k} {y + 18 * k} {x} {y + 18 * k}C{x - 20 * k} {y + 18 * k} {x - 20 * k} {y - 6 * k} {x} {y - 34 * k}Z" fill="{SKY}" fill-opacity="0.35" stroke="#fff" stroke-width="2" filter="url(#{uid}glow)"/>'
+dry = (f'<g transform="translate(160 -50)">{defs(uid)}{hud()}{base_eye(uid, pupil=56)}'
+       f'<g clip-path="url(#{uid}lid)"><g clip-path="url(#{uid}irisclip)">'
+       + ''.join(f'<path d="{d}" fill="#fff" fill-opacity="0.14" stroke="#fff" stroke-opacity="0.9" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round"/>' for d in patches)
+       + f'</g></g>{drop(300, 108, 1)}{drop(352, 86, 0.5)}</g>')
+with open(os.path.join(OUT, 'eye-dry.svg'), 'w', encoding='utf-8', newline='\n') as fh: fh.write(page(920, 500, dry, uid))
+
+# ---------- Eye exams: an eye behind a trial lens, with a line of chart letters ----------
+uid = 'ex-'
+tk = []
+for i in range(36):
+    a = i * 10
+    r0 = 172 if i % 3 == 0 else 178
+    x0, y0 = pol(300, 300, r0, a); x1, y1 = pol(300, 300, 186, a)
+    tk.append(f'M{f(x0)} {f(y0)}L{f(x1)} {f(y1)}')
+letters = ''.join(f'<text x="{x}" y="448" font-family="Georgia, \'Times New Roman\', serif" font-size="{sz}" fill="#fff" fill-opacity="{op}" text-anchor="middle">{ch}</text>'
+                  for x, sz, op, ch in ((318, 46, 0.95, 'E'), (378, 36, 0.9, 'F'), (424, 36, 0.9, 'P'), (474, 27, 0.8, 'T'), (508, 27, 0.8, 'O'), (542, 27, 0.8, 'Z'), (580, 19, 0.7, 'L'), (603, 19, 0.7, 'P'), (626, 19, 0.7, 'E'), (649, 19, 0.7, 'D')))
+exam = (f'<g transform="translate(160 -88)">{defs(uid)}{base_eye(uid, pupil=52)}'
+        f'<circle cx="300" cy="300" r="166" fill="{SKY}" fill-opacity="0.08" stroke="#fff" stroke-width="2.2" filter="url(#{uid}glow)"/>'
+        f'<circle cx="300" cy="300" r="190" fill="none" stroke="{MIST}" stroke-opacity="0.55" stroke-width="1.4"/>'
+        f'<path d="{"".join(tk)}" stroke="{MIST}" stroke-opacity="0.6" stroke-width="1.2"/>'
+        f'<path d="M110 300H134M466 300H490" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>{letters}')
+with open(os.path.join(OUT, 'eye-exam.svg'), 'w', encoding='utf-8', newline='\n') as fh: fh.write(page(920, 500, exam, uid))
 print('art written')

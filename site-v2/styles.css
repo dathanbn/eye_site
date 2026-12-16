@@ -447,8 +447,8 @@ html.is-scrolled .nav { transform: translateY(-38px); }
 /* ---------- Technology panel: an eye that shows each technology ---------- */
 .feature .photo.tech-eye { display: grid; place-items: center; padding: clamp(20px, 4vw, 56px); background: radial-gradient(120% 100% at 18% 0%, color-mix(in srgb, var(--navy) 84%, var(--blue)) 0%, var(--navy) 48%, var(--navy-deep) 100%); }
 .tech-eye-svg { width: min(100%, 560px); height: auto; display: block; }
-.tech-eye .ov { opacity: 0; transition: opacity var(--base) var(--ease); }
-.tech-eye[data-mode="laser"] .ov-laser, .tech-eye[data-mode="lens"] .ov-lens, .tech-eye[data-mode="scan"] .ov-scan { opacity: 1; }
+.tech-eye .scene { opacity: 0; transition: opacity var(--base) var(--ease); }
+.tech-eye[data-mode="laser"] .scene-laser, .tech-eye[data-mode="lens"] .scene-lens, .tech-eye[data-mode="scan"] .scene-scan { opacity: 1; }
 .tech-list { display: grid; border-bottom: 1px solid var(--hairline); }
 .tech-list button { display: grid; gap: 4px; min-height: 64px; padding: 12px 0 12px 18px; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--hairline); box-shadow: inset 2px 0 0 transparent; color: var(--slate); font: inherit; cursor: pointer; transition: box-shadow var(--fast) var(--ease), background-color var(--fast) var(--ease); }
 .tech-list button b { font: 400 20px/1.25 var(--font-serif); letter-spacing: -0.01em; color: var(--ink); }
@@ -459,10 +459,19 @@ html.is-scrolled .nav { transform: translateY(-38px); }
 
 /* ---------- Homepage specialties: three cards, then the rest as links ---------- */
 .card .photo.art { background: var(--navy); }
-.more-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--hairline); }
-.more-row ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; padding: 0; list-style: none; }
-.more-row li a { display: inline-flex; align-items: center; min-height: 48px; font: 400 18px/1.3 var(--font-serif); color: var(--ink); box-shadow: inset 0 -1px 0 var(--mist); transition: color var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .more-row li a:hover { color: var(--blue); box-shadow: inset 0 -1px 0 var(--amber); } }
+.pills { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin: var(--space-12) 0 0; padding: 0; list-style: none; }
+main .pills li > a:not(.btn):not(.link) { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--mist); border-radius: var(--radius-pill); background: var(--canvas); color: var(--ink); font: 400 16px/1 var(--font-sans); text-decoration: none; white-space: nowrap; transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease), background-color var(--fast) var(--ease); }
+main .pills li:last-child > a:not(.btn):not(.link) { border-color: var(--blue); color: var(--blue); }
+@media (hover: hover) and (pointer: fine) { main .pills li > a:not(.btn):not(.link):hover { border-color: var(--blue); color: var(--blue); background: var(--ice); } }
+@media (max-width: 479px) { .pills { gap: var(--space-2); } main .pills li > a:not(.btn):not(.link) { padding: 0 16px; font-size: 15px; } }
+
+/* ---------- Doctors page: a small portrait for each doctor ---------- */
+.doc-jump { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); margin-top: var(--space-8); }
+main .doc-jump > a:not(.btn):not(.link) { display: grid; justify-items: center; gap: 10px; min-width: 76px; color: var(--on-navy); font: 400 14px/1.2 var(--font-sans); text-decoration: none; }
+.doc-jump .ph { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: var(--navy); box-shadow: 0 0 0 1.5px rgba(255,255,255,0.75), 0 0 0 6px rgba(255,255,255,0.1); transition: box-shadow var(--base) var(--ease); }
+.doc-jump .ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; }
+@media (hover: hover) and (pointer: fine) { .doc-jump a:hover .ph { box-shadow: 0 0 0 2px #fff, 0 0 0 7px rgba(255,255,255,0.22); } }
+@media (max-width: 479px) { .doc-jump { gap: var(--space-4) var(--space-2); justify-content: space-between; } main .doc-jump > a:not(.btn):not(.link) { min-width: 72px; } }
 
 /* ---------- Specialties page ---------- */
 .topic .meta .photo.plain img { object-fit: contain; }
@@ -480,7 +489,6 @@ main .jump li > a:not(.btn):not(.link) { display: inline-flex; padding-block: 0;
 .more-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-6); border-bottom: 1px solid var(--hairline); }
 .more-list li { padding: var(--space-3) 0; border-top: 1px solid var(--hairline); font: 400 20px/1.3 var(--font-serif); color: var(--ink); }
 @media (max-width: 639px) { .more-list { grid-template-columns: minmax(0, 1fr); } }
-.topic.more .meta .eyebrow { display: none; }
 
 /* ---------- Vision comparison (glaucoma) ---------- */
 .compare { margin: var(--space-3) 0 0; display: grid; gap: 10px; }
@@ -537,3 +545,5 @@ html.is-modal-open { overflow: hidden; }
   .vmodal-close { position: fixed; top: max(10px, env(safe-area-inset-top, 0px)); }
 }
 .topic .prose { align-content: start; }
+.trust-item { align-content: center; }
+.section-head.split { align-items: center; }
