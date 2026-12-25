@@ -4,11 +4,17 @@ name: Publish site to gh-pages
 #   site/     the approved site, at the root
 #   site-v2/  the V2 preview, at /v2/
 # Editing either folder and pushing to main is all it takes.
+#
+# Going live: adding an empty file named .launch at the top of the repository switches this over.
+# From then on the V2 site is the whole site, built by tools/launch/build_launch.py for the
+# clinic's own address (its CNAME file tells GitHub Pages to answer on www.eyesitemd.com).
+# That build refuses to run while anything on its launch list is open, so the switch cannot
+# publish an unfinished site. Deleting .launch switches back.
 
 on:
   push:
     branches: [main]
-    paths: ["site/**", "site-v2/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "site-v2/**", "tools/launch/**", ".launch", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,12 +31,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble the published folder
         run: |
-          mkdir _public
-          cp -R site/. _public/
-          mkdir _public/v2
-          cp -R site-v2/. _public/v2/
-          # The approved site must come through untouched.
-          diff -r site _public -x v2
+          if [ -f .launch ]; then
+            python3 -I tools/launch/build_launch.py . _public --final
+          else
+            mkdir _public
+            cp -R site/. _public/
+            mkdir _public/v2
+            cp -R site-v2/. _public/v2/
+            # The approved site must come through untouched.
+            diff -r site _public -x v2
+          fi
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
