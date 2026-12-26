@@ -80,7 +80,7 @@
       done.className = 'form-success';
       done.setAttribute('role', 'status');
       done.setAttribute('tabindex', '-1');
-      done.innerHTML = '<strong>Request received.</strong> Our ' + office + ' office will call you at ' + data.phone + ' within one business day to confirm a time.';
+      done.innerHTML = '<strong>Your request was not sent.</strong> This preview cannot send requests yet. Please call our ' + office + ' office at ' + (data.office === 'folsom' ? '916-983-9823' : '916-452-8105') + ' to schedule.';
       form.replaceWith(done);
       done.focus();
     });

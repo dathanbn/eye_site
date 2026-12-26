@@ -423,3 +423,12 @@ select.control { appearance: none; background-image: linear-gradient(45deg, tran
   .callbar a b { letter-spacing: 0.08em; }
   .callbar a span { font-size: 14px; }
 }
+
+/* Call to schedule: stands in for the appointment form until there is somewhere private to send one */
+.call-rows { display: grid; align-content: start; }
+.call-rows a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 88px; padding: var(--space-4) 0; border-top: 1px solid var(--hairline); color: var(--ink); text-decoration: none; }
+.call-rows a:last-child { border-bottom: 1px solid var(--hairline); }
+.call-rows a:hover { opacity: .7; }
+.call-rows .t { display: grid; gap: 4px; font-size: 20px; }
+.call-rows small { font: 400 16px/1.5 var(--font-sans); color: var(--slate); }
+.call-rows svg { width: 20px; height: 20px; flex: none; }
